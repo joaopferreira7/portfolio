@@ -36,24 +36,42 @@ const toolsExtra = [
 
 // ===== Renderização =====
 const tagsHtml = (tags) => `<div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>`;
-const thumb = (p, cls) =>
-  p.image
-    ? `<img class="${cls}" src="${p.image}" alt="Captura de tela do ${p.name}" loading="lazy"${p.imagePosition ? ` style="object-position:${p.imagePosition}"` : ""} />`
-    : `<div class="${cls} thumb-empty" aria-hidden="true">${p.initials}</div>`;
+// A capa leva o mesmo view-transition-name da capa na página do projeto.
+const estiloCapa = (p) =>
+  [hasPage(p) ? `view-transition-name:capa-${p.id}` : "", p.imagePosition ? `object-position:${p.imagePosition}` : ""]
+    .filter(Boolean)
+    .join(";");
+const imagemCapa = (p, cls) =>
+  `<img class="${cls}" src="${p.image}" alt="Captura de tela do ${p.name}" loading="lazy" style="${estiloCapa(p)}" />`;
+// App de celular em destaque: três telas lado a lado em vez de uma fatia cortada.
+const telas = (p) => {
+  const [antes = "", depois = ""] = (p.gallery || [])
+    .filter((s) => s !== p.image)
+    .map((s) => `<img src="${s.replace(/\.webp$/, "-thumb.webp")}" alt="" loading="lazy" />`);
+  return `<div class="feat-thumb telas">${antes}${imagemCapa(p, "tela")}${depois}</div>`;
+};
+const thumb = (p, cls) => {
+  let capa = `<div class="${cls} thumb-empty" aria-hidden="true">${p.initials}</div>`;
+  if (p.image) capa = cls === "feat-thumb" && p.galleryVertical ? telas(p) : imagemCapa(p, cls);
+  // Com vídeo, a capa ganha uma moldura onde a prévia toca ao passar o mouse.
+  const moldura = p.video && `midia${p.video.vertical ? " vertical" : ""}`;
+  return moldura ? `<span class="${moldura}" data-video="${p.video.src}">${capa}</span>` : capa;
+};
+// A imagem do destaque também leva à página; teclado e leitor de tela usam o botão logo abaixo.
+const capaDestaque = (p) =>
+  hasPage(p)
+    ? `<a class="feat-shot" href="${projectUrl(p)}" tabindex="-1" aria-hidden="true">${thumb(p, "feat-thumb")}</a>`
+    : `<div class="feat-shot">${thumb(p, "feat-thumb")}</div>`;
 
 document.getElementById("featured-list").innerHTML = featured
   .map(
     (p) => `
     <article class="feat reveal">
-      ${thumb(p, "feat-thumb")}
+      ${capaDestaque(p)}
       <div class="feat-body">
         <span class="feat-kind">${p.kind}</span>
         <h3>${p.name}</h3>
-        <dl>
-          <dt>Problema</dt><dd>${p.problem}</dd>
-          <dt>O que fiz</dt><dd>${p.did}</dd>
-          ${p.result ? `<dt>Resultado</dt><dd>${p.result}</dd>` : ""}
-        </dl>
+        <p class="feat-resumo">${p.resumo || p.desc || p.problem}</p>
         ${tagsHtml(p.tags)}
         <div class="feat-links">
           ${hasPage(p) ? `<a class="btn small" href="${projectUrl(p)}">${p.video ? "Ver vídeo e capturas" : "Ver capturas"} →</a>` : ""}
@@ -68,7 +86,7 @@ document.getElementById("featured-list").innerHTML = featured
 document.getElementById("project-list").innerHTML = projects
   .map(
     (p) => `
-    <a class="project reveal" href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}>
+    <a class="project" href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}>
       ${thumb(p, "project-thumb")}
       <div class="project-body">
         <h3>${p.name}</h3>
@@ -83,7 +101,7 @@ document.getElementById("project-list").innerHTML = projects
 document.getElementById("tool-main").innerHTML = toolsMain
   .map(
     (t) => `
-    <div class="tool reveal">
+    <div class="tool">
       <div class="tool-icon"><img src="${t.img}" alt="" loading="lazy" /></div>
       <div><h3>${t.name}</h3><span>${t.role}</span></div>
     </div>`
@@ -93,7 +111,7 @@ document.getElementById("tool-main").innerHTML = toolsMain
 document.getElementById("tool-extra").innerHTML = toolsExtra
   .map(
     (t) => `
-    <div class="tool-chip reveal"><img src="${t.img}" alt="" loading="lazy" /><span>${t.name}</span></div>`
+    <div class="tool-chip"><img src="${t.img}" alt="" loading="lazy" /><span>${t.name}</span></div>`
   )
   .join("");
 
@@ -155,18 +173,45 @@ certList.innerHTML = certificates
   )
   .join("");
 
+// Em "Todos" aparecem os primeiros; o botão revela o resto. Um filtro mostra a categoria inteira.
+const CERTS_INICIAIS = 4;
+const verMais = document.getElementById("cert-more");
+let filtroCert = "todos";
+let certsAbertos = false;
+function mostrarCertificados() {
+  certList.querySelectorAll(".cert").forEach((card, i) => {
+    card.hidden =
+      filtroCert === "todos" ? !certsAbertos && i >= CERTS_INICIAIS : card.dataset.category !== filtroCert;
+  });
+  verMais.parentElement.hidden = filtroCert !== "todos" || certificates.length <= CERTS_INICIAIS;
+  verMais.textContent = certsAbertos ? "Mostrar menos" : `Ver todos os ${certificates.length} certificados`;
+  verMais.setAttribute("aria-expanded", certsAbertos);
+}
+function animarTroca(cards) {
+  cards.forEach((card) => {
+    card.classList.remove("troca");
+    void card.offsetWidth; // reinicia a animação
+    card.classList.add("troca");
+  });
+}
+mostrarCertificados();
+verMais.addEventListener("click", () => {
+  certsAbertos = !certsAbertos;
+  mostrarCertificados();
+  if (certsAbertos) animarTroca([...certList.children].slice(CERTS_INICIAIS));
+});
+
 document.getElementById("cert-filters").addEventListener("click", (e) => {
   const btn = e.target.closest(".filter");
   if (!btn) return;
   document.querySelectorAll("#cert-filters .filter").forEach((b) => {
     const on = b === btn;
     b.classList.toggle("active", on);
-    b.setAttribute("aria-selected", on);
+    b.setAttribute("aria-pressed", on);
   });
-  const f = btn.dataset.filter;
-  certList.querySelectorAll(".cert").forEach((card) => {
-    card.hidden = f !== "todos" && card.dataset.category !== f;
-  });
+  filtroCert = btn.dataset.filter;
+  mostrarCertificados();
+  animarTroca([...certList.children]);
 });
 
 const certBox = document.getElementById("cert-box");
@@ -234,6 +279,19 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
+// ===== Copiar e-mail =====
+const copiar = document.getElementById("copy-email");
+copiar.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(EMAIL);
+    copiar.textContent = "E-mail copiado";
+  } catch {
+    copiar.textContent = EMAIL; // sem permissão de área de transferência: mostra para copiar à mão
+    return;
+  }
+  setTimeout(() => (copiar.textContent = "Copiar e-mail"), 2500);
+});
+
 // ===== Animação de entrada =====
 const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -250,11 +308,8 @@ function contar(el) {
   requestAnimationFrame(passo);
 }
 
-document.querySelectorAll(".section > *").forEach((el) => el.classList.add("reveal"));
-// Itens de listas entram em sequência
-document
-  .querySelectorAll(".timeline > *, .certs > *, .edu > *, .journey > *, .cert-stats > *, .langs > *")
-  .forEach((el) => el.classList.add("reveal"));
+// Só os destaques e os números dos certificados entram ao rolar
+document.querySelectorAll(".cert-stats > *").forEach((el) => el.classList.add("reveal"));
 const io = new IntersectionObserver(
   (entries) => {
     const novos = entries.filter((en) => en.isIntersecting).map((en) => en.target);
@@ -269,44 +324,55 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-// Barra de progresso da rolagem
-const barra = document.querySelector(".progress");
-if (barra) {
-  const atualizar = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    barra.style.setProperty("--p", max > 0 ? (scrollY / max).toFixed(4) : 0);
-  };
-  addEventListener("scroll", atualizar, { passive: true });
-  atualizar();
-}
-
 // Baralho de capturas acompanha o mouse
 const deck = document.getElementById("deck");
 if (deck && !semMovimento && matchMedia("(pointer: fine)").matches) {
-  let alvo = { x: 0, y: 0 }, atual = { x: 0, y: 0 }, rodando = false;
-  const animar = () => {
-    atual.x += (alvo.x - atual.x) * 0.08;
-    atual.y += (alvo.y - atual.y) * 0.08;
-    deck.style.setProperty("--mx", atual.x.toFixed(3));
-    deck.style.setProperty("--my", atual.y.toFixed(3));
-    rodando = Math.abs(alvo.x - atual.x) + Math.abs(alvo.y - atual.y) > 0.001;
-    if (rodando) requestAnimationFrame(animar);
+  // A suavização é só a transição do CSS.
+  const mover = (x, y) => {
+    deck.style.setProperty("--mx", x.toFixed(3));
+    deck.style.setProperty("--my", y.toFixed(3));
   };
   const hero = deck.closest(".hero");
   hero.addEventListener("pointermove", (e) => {
+    if (document.documentElement.classList.contains("parado")) return;
     const r = hero.getBoundingClientRect();
-    alvo = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
-    if (!rodando) { rodando = true; requestAnimationFrame(animar); }
+    mover((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
   });
-  hero.addEventListener("pointerleave", () => {
-    alvo = { x: 0, y: 0 };
-    if (!rodando) { rodando = true; requestAnimationFrame(animar); }
+  hero.addEventListener("pointerleave", () => mover(0, 0));
+}
+
+// Pausa das animações contínuas (faixa, baralho e ponto de status)
+const pausa = document.getElementById("motion-toggle");
+pausa.addEventListener("click", () => {
+  const parado = document.documentElement.classList.toggle("parado");
+  pausa.setAttribute("aria-pressed", parado);
+});
+// Longe da tela, elas também param
+const foraIO = new IntersectionObserver(
+  (entries) => entries.forEach((en) => en.target.classList.toggle("fora", !en.isIntersecting)),
+  { rootMargin: "50% 0px" }
+);
+document.querySelectorAll(".hero, .marquee").forEach((el) => foraIO.observe(el));
+
+// Prévia muda do vídeo ao passar o mouse na capa
+if (!semMovimento && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.querySelectorAll("[data-video]").forEach((moldura) => {
+    let video;
+    moldura.addEventListener("pointerenter", () => {
+      video = document.createElement("video");
+      video.preload = "none";
+      video.muted = video.loop = video.playsInline = true;
+      video.setAttribute("aria-hidden", "true");
+      video.src = moldura.dataset.video;
+      moldura.append(video);
+      video.play().catch(() => {});
+    });
+    moldura.addEventListener("pointerleave", () => video?.remove());
   });
 }
 
 // ===== Link ativo no menu =====
 const links = [...document.querySelectorAll(".nav-links a")];
-const sections = links.map((a) => document.querySelector(a.getAttribute("href")));
 const navIO = new IntersectionObserver(
   (entries) =>
     entries.forEach((en) => {
@@ -316,4 +382,5 @@ const navIO = new IntersectionObserver(
     }),
   { rootMargin: "-45% 0px -50% 0px" }
 );
-sections.forEach((s) => s && navIO.observe(s));
+// Observa todas as seções: numa sem link no menu (Ferramentas), nenhum fica marcado.
+document.querySelectorAll("main > section").forEach((s) => navIO.observe(s));

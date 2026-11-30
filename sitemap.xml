@@ -2,7 +2,15 @@
 <!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://joaopferreira.vercel.app/</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/meu-bolso</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/fintrack</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/circulos</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/autoleitura</loc></url>
   <url><loc>https://joaopferreira.vercel.app/projetos/jornada-do-bem</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/conta-ate-cem</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/feedback-radar</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/ecos-de-aldenor</loc></url>
   <url><loc>https://joaopferreira.vercel.app/projetos/chronomundi</loc></url>
   <url><loc>https://joaopferreira.vercel.app/projetos/protocolo-omega</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/lumi</loc></url>
 </urlset>

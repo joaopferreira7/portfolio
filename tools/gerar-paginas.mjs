@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const URL_SITE = "https://joaopferreira.vercel.app";
-export const VERSAO = "2026-11-30b";
+export const VERSAO = "2026-11-30e";
 const AVISO = "<!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->";
 
 /** Lê dados.js exatamente como o navegador (sem módulos). */
@@ -35,8 +35,8 @@ export function descricaoCurta(p, limite = 155) {
 function nav() {
   const itens = [
     ["inicio", "Início"],
-    ["experiencia", "Experiência"],
     ["projetos", "Projetos"],
+    ["experiencia", "Experiência"],
     ["formacao", "Formação"],
     ["certificados", "Certificados"],
     ["contato", "Contato"],
@@ -101,7 +101,28 @@ ${p.gallery
     </section>`;
 }
 
-export function renderizarPagina(p, { GITHUB }) {
+/** Capa no topo da página (a mesma do cartão, para a transição entre as páginas). Quem tem vídeo abre com ele. */
+function secaoCapa(p) {
+  if (!p.image || p.video) return "";
+  const posicao = p.imagePosition ? `; object-position: ${p.imagePosition}` : "";
+  return `\n    <img class="page-cover${p.galleryVertical ? " vertical" : ""}" src="../${esc(p.image)}" alt="" style="view-transition-name: capa-${p.id}${esc(posicao)}" />`;
+}
+
+/** Atalho para o próximo projeto com página; o último volta ao primeiro. */
+function proximoProjeto(p, { projectsData, hasPage }) {
+  const lista = projectsData.filter(hasPage);
+  const proximo = lista[(lista.findIndex((x) => x.id === p.id) + 1) % lista.length];
+  if (!proximo || proximo.id === p.id) return "";
+  const imagem = proximo.image ? `\n      <img src="../${esc(proximo.image)}" alt="" loading="lazy" />` : "";
+  return `
+    <a class="next-project" href="${proximo.id}.html">${imagem}
+      <span class="next-text"><span>Próximo projeto</span><strong>${esc(proximo.name)}</strong></span>
+      <span class="next-arrow" aria-hidden="true">→</span>
+    </a>`;
+}
+
+export function renderizarPagina(p, dados) {
+  const { GITHUB } = dados;
   const titulo = `${p.name} — João Pedro Ferreira`;
   const descricao = descricaoCurta(p);
   const url = `${URL_SITE}/projetos/${p.id}`;
@@ -146,12 +167,18 @@ ${nav()}
     <h1 class="title">${esc(p.name)}</h1>${lead}
     <div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>${
       links.length ? `\n    <div class="feat-links">${links.join("")}</div>` : ""
-    }
-${secaoVideo(p)}${secaoSobre(p)}${secaoComo(p)}${secaoGaleria(p)}
+    }${secaoCapa(p)}
+${secaoVideo(p)}${secaoSobre(p)}${secaoComo(p)}${secaoGaleria(p)}${proximoProjeto(p, dados)}
   </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
     <img id="lightbox-img" alt="" />
+    <div class="lightbox-bar">
+      <button type="button" id="lightbox-prev">← Anterior</button>
+      <span id="lightbox-count" aria-live="polite"></span>
+      <button type="button" id="lightbox-next">Próxima →</button>
+      <button type="button" id="lightbox-close">Fechar</button>
+    </div>
   </dialog>
 
   <script src="../menu.js?v=${VERSAO}"></script>
