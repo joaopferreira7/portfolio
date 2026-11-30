@@ -39,7 +39,7 @@ const tagsHtml = (tags) => `<div class="tags">${tags.map((t) => `<span class="ta
 const thumb = (p, cls) =>
   p.image
     ? `<img class="${cls}" src="${p.image}" alt="Captura de tela do ${p.name}" loading="lazy"${p.imagePosition ? ` style="object-position:${p.imagePosition}"` : ""} />`
-    : `<div class="${cls}" style="background:${p.color}" aria-hidden="true">${p.initials}</div>`;
+    : `<div class="${cls} thumb-empty" aria-hidden="true">${p.initials}</div>`;
 
 document.getElementById("featured-list").innerHTML = featured
   .map(
@@ -235,18 +235,74 @@ form.addEventListener("submit", async (e) => {
 });
 
 // ===== Animação de entrada =====
+const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Contador dos números de certificados (10, 337, 4…)
+function contar(el) {
+  const fim = parseInt(el.textContent, 10);
+  if (!fim || semMovimento) return;
+  const inicio = performance.now();
+  const passo = (t) => {
+    const k = Math.min((t - inicio) / 1400, 1);
+    el.textContent = Math.round(fim * (1 - Math.pow(1 - k, 4)));
+    if (k < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
 document.querySelectorAll(".section > *").forEach((el) => el.classList.add("reveal"));
+// Itens de listas entram em sequência
+document
+  .querySelectorAll(".timeline > *, .certs > *, .edu > *, .journey > *, .cert-stats > *, .langs > *")
+  .forEach((el) => el.classList.add("reveal"));
 const io = new IntersectionObserver(
-  (entries) =>
-    entries.forEach((en) => {
-      if (en.isIntersecting) {
-        en.target.classList.add("visible");
-        io.unobserve(en.target);
-      }
-    }),
-  { threshold: 0.12 }
+  (entries) => {
+    const novos = entries.filter((en) => en.isIntersecting).map((en) => en.target);
+    novos.forEach((el, i) => {
+      el.style.setProperty("--stagger", `${Math.min(i, 8) * 70}ms`);
+      el.classList.add("visible");
+      if (el.matches(".stat")) el.querySelectorAll("strong").forEach(contar);
+      io.unobserve(el);
+    });
+  },
+  { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+// Barra de progresso da rolagem
+const barra = document.querySelector(".progress");
+if (barra) {
+  const atualizar = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    barra.style.setProperty("--p", max > 0 ? (scrollY / max).toFixed(4) : 0);
+  };
+  addEventListener("scroll", atualizar, { passive: true });
+  atualizar();
+}
+
+// Baralho de capturas acompanha o mouse
+const deck = document.getElementById("deck");
+if (deck && !semMovimento && matchMedia("(pointer: fine)").matches) {
+  let alvo = { x: 0, y: 0 }, atual = { x: 0, y: 0 }, rodando = false;
+  const animar = () => {
+    atual.x += (alvo.x - atual.x) * 0.08;
+    atual.y += (alvo.y - atual.y) * 0.08;
+    deck.style.setProperty("--mx", atual.x.toFixed(3));
+    deck.style.setProperty("--my", atual.y.toFixed(3));
+    rodando = Math.abs(alvo.x - atual.x) + Math.abs(alvo.y - atual.y) > 0.001;
+    if (rodando) requestAnimationFrame(animar);
+  };
+  const hero = deck.closest(".hero");
+  hero.addEventListener("pointermove", (e) => {
+    const r = hero.getBoundingClientRect();
+    alvo = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
+    if (!rodando) { rodando = true; requestAnimationFrame(animar); }
+  });
+  hero.addEventListener("pointerleave", () => {
+    alvo = { x: 0, y: 0 };
+    if (!rodando) { rodando = true; requestAnimationFrame(animar); }
+  });
+}
 
 // ===== Link ativo no menu =====
 const links = [...document.querySelectorAll(".nav-links a")];

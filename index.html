@@ -35,8 +35,8 @@
   <link rel="icon" href="https://github.com/joaopferreira7.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2026-11-16" />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2026-11-30b" />
 </head>
 <body>
   <nav class="nav" aria-label="Principal">
@@ -52,56 +52,65 @@
     </div>
   </nav>
 
-  <div class="layout">
-    <!-- Cartão de perfil fixo -->
-    <aside class="card">
-      <svg class="card-deco top" viewBox="0 0 120 120" aria-hidden="true"><path d="M5 5 Q 60 110 115 60" /></svg>
-      <img class="avatar" src="https://github.com/joaopferreira7.png?size=460" alt="Foto de João Pedro Ferreira" width="230" height="270" />
-      <h2 class="card-name">João Pedro Ferreira</h2>
-      <span class="card-badge" aria-hidden="true">&lt;/&gt;</span>
-      <p class="card-bio">Desenvolvedor de software · Estagiário Java na Yank Solutions · Ciência da Computação na UNISAGRADO.</p>
-      <p class="card-status"><span class="dot" aria-hidden="true"></span>Aberto a oportunidades</p>
-      <div class="card-social">
-        <a href="https://github.com/joaopferreira7" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
-        </a>
-        <a href="https://www.linkedin.com/in/joaopedroferreira19" target="_blank" rel="noopener" aria-label="LinkedIn">
-          <svg viewBox="0 0 24 24"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2ZM7.1 20.5H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z"/></svg>
-        </a>
-        <a href="https://www.instagram.com/ojaoferreira" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2ZM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0Zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9Z"/></svg>
-        </a>
-        <a href="mailto:jpf190617@gmail.com" aria-label="E-mail">
-          <svg viewBox="0 0 24 24"><path d="M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm10 7.2L2.5 6v.3L12 13l9.5-6.7V6L12 11.2Z"/></svg>
-        </a>
-      </div>
-      <svg class="card-deco bottom" viewBox="0 0 120 120" aria-hidden="true"><path d="M5 115 Q 60 10 115 60" /></svg>
-    </aside>
+  <div class="progress" aria-hidden="true"></div>
 
+  <div class="layout">
     <main>
       <!-- Hero -->
-      <section id="inicio" class="section hero">
-        <p class="eyebrow">Olá, eu sou o João</p>
-        <h1 class="title">Desenvolvedor<br /><span class="muted">de Software</span></h1>
-        <p class="lead">Estagiário de desenvolvimento Java na <strong>Yank Solutions</strong> e estudante de Ciência da Computação na UNISAGRADO (Bauru/SP). Construo back-ends e APIs REST em Python e Java, e jogos em Unity com C#. Busco minha próxima oportunidade em desenvolvimento de software.</p>
+      <section id="inicio" class="hero">
+        <div class="hero-text">
+          <div class="hero-meta intro" style="--d:0">
+            <img class="avatar" src="https://github.com/joaopferreira7.png?size=160" alt="Foto de João Pedro Ferreira" width="56" height="56" />
+            <div>
+              <p class="hero-role">Desenvolvedor de software · Java &amp; Unity</p>
+              <p class="hero-status"><span class="dot" aria-hidden="true"></span>Aberto a oportunidades · Bauru/SP</p>
+            </div>
+          </div>
+          <h1 class="hero-name"><span class="ln"><span style="--d:1">João Pedro</span></span> <span class="ln"><span style="--d:2">Ferreira</span></span></h1>
+          <p class="lead intro" style="--d:3">Estagiário de desenvolvimento Java na <strong>Yank Solutions</strong> e estudante de Ciência da Computação na UNISAGRADO (Bauru/SP). Construo back-ends e APIs REST em Python e Java, e jogos em Unity com C#. Busco minha próxima oportunidade em desenvolvimento de software.</p>
 
-        <div class="cta">
-          <a class="btn" href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Baixar CV (PDF)</a>
-          <a class="btn-outline" href="https://www.linkedin.com/in/joaopedroferreira19" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn-outline" href="https://github.com/joaopferreira7" target="_blank" rel="noopener">GitHub</a>
+          <div class="cta intro" style="--d:4">
+            <a class="btn" href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Baixar CV (PDF)</a>
+            <a class="btn-outline" href="#projetos">Ver projetos <span class="arrow" aria-hidden="true">↓</span></a>
+          </div>
+          <div class="social">
+            <a href="https://github.com/joaopferreira7" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/in/joaopedroferreira19" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2ZM7.1 20.5H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/ojaoferreira" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2ZM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0Zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9Z"/></svg>
+            </a>
+            <a href="mailto:jpf190617@gmail.com" aria-label="E-mail">
+              <svg viewBox="0 0 24 24"><path d="M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm10 7.2L2.5 6v.3L12 13l9.5-6.7V6L12 11.2Z"/></svg>
+            </a>
+          </div>
         </div>
 
-        <div class="highlights">
-          <div class="hl hl-accent">
-            <span class="hl-icon" aria-hidden="true">{ }</span>
-            <p>BACK-END &amp; APIs<br /><small>Java · Python · Flask · SQL · Docker</small></p>
-          </div>
-          <div class="hl hl-light">
-            <span class="hl-icon" aria-hidden="true">▶</span>
-            <p>JOGOS &amp; APPS<br /><small>C# · Unity · Flutter · Unreal</small></p>
-          </div>
+        <div class="deck" id="deck">
+          <a class="deck-card" href="projetos/jornada-do-bem.html" style="--i:0">
+            <img src="img/projetos/jornada-do-bem/imagem1-thumb.webp" alt="Captura da Jornada do Bem" width="640" height="360" />
+            <span class="deck-cap"><strong>Jornada do Bem</strong><span>Flutter</span></span>
+          </a>
+          <a class="deck-card" href="projetos/chronomundi.html" style="--i:1">
+            <img src="img/projetos/chronomundi/cena2-thumb.webp" alt="Captura do ChronoMundi" width="640" height="360" />
+            <span class="deck-cap"><strong>ChronoMundi</strong><span>Unity · VR</span></span>
+          </a>
+          <a class="deck-card" href="projetos/protocolo-omega.html" style="--i:2">
+            <img src="img/projetos/protocolo-omega/primeira-pessoa-thumb.webp" alt="Captura do Protocolo Ômega" width="640" height="360" />
+            <span class="deck-cap"><strong>Protocolo Ômega</strong><span>Unreal Engine 5</span></span>
+          </a>
         </div>
       </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Java</span><span>Python</span><span>APIs REST</span><span>Flask</span><span>SQL</span><span>Docker</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+          <span>Java</span><span>Python</span><span>APIs REST</span><span>Flask</span><span>SQL</span><span>Docker</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+        </div>
+      </div>
 
       <!-- Experiência -->
       <section id="experiencia" class="section">
@@ -233,8 +242,8 @@
     </div>
   </dialog>
 
-  <script src="menu.js?v=2026-11-16"></script>
-  <script src="dados.js?v=2026-11-16"></script>
-  <script src="script.js?v=2026-11-16"></script>
+  <script src="menu.js?v=2026-11-30b"></script>
+  <script src="dados.js?v=2026-11-30b"></script>
+  <script src="script.js?v=2026-11-30b"></script>
 </body>
 </html>

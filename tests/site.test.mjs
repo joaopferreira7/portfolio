@@ -57,7 +57,7 @@ async function revelarTudo(page) {
     document.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
     document.documentElement.style.scrollBehavior = "auto";
   });
-  await page.waitForTimeout(900); // transição de .reveal (0,7 s)
+  await page.waitForTimeout(1700); // animação de .reveal (0,9 s) + atraso em sequência
 }
 
 /** Violações axe serious/critical, no formato "id (impact)". */
@@ -478,4 +478,36 @@ test("vercel.json: /projeto?id= redireciona (308) só os ids que têm página; o
   const semPag = dadosDoSite().filter((p) => !comPag.includes(p.id)).map((p) => p.id);
   assert.deepEqual(comPag.filter((id) => !casa(id)), [], "ids com página sem redirect");
   assert.deepEqual([...semPag, "inexistente"].filter(casa), [], "ids sem página redirecionados para uma 404");
+});
+
+test("topo: as capturas do baralho levam a páginas de projeto que existem", async () => {
+  const { page, contexto } = await abrir("/");
+  const links = await page.locator(".deck-card").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
+  assert.equal(links.length, 3);
+  for (const href of links) assert.ok(existsSync(join(RAIZ, href)), href);
+  await contexto.close();
+});
+
+test("movimento reduzido: nada anima e o conteúdo fica visível", async () => {
+  const { page, contexto } = await abrir("/");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const r = await page.evaluate(() => ({
+    animando: [".marquee-track", ".deck-card", ".hero-name .ln > span"].filter(
+      (s) => getComputedStyle(document.querySelector(s)).animationName !== "none"
+    ),
+    ocultos: [...document.querySelectorAll(".reveal")].filter((e) => getComputedStyle(e).opacity !== "1").length,
+  }));
+  assert.deepEqual(r.animando, []);
+  assert.equal(r.ocultos, 0);
+  await contexto.close();
+});
+
+test("contador de certificados termina no valor certo", async () => {
+  const { page, contexto } = await abrir("/");
+  await page.locator("#cert-stats").scrollIntoViewIfNeeded();
+  const total = String(await page.locator(".cert").count());
+  await page.waitForFunction((n) => document.querySelector("#cert-stats strong").textContent === n, total, { timeout: 6000 });
+  await page.waitForTimeout(1600); // a contagem não pode passar do total
+  assert.equal(await page.locator("#cert-stats strong").first().textContent(), total);
+  await contexto.close();
 });

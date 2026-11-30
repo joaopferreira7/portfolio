@@ -13,8 +13,9 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 ## Stack e princípios
 
 - HTML, CSS e JavaScript puros. **Sem build, sem framework, sem npm no site.** Abrir o `index.html` num servidor estático tem de bastar.
-- Um único tema escuro definido em variáveis no topo do `style.css` (`--bg`, `--surface`, `--accent` laranja `#f46c38`, `--accent-2` verde-limão `#c5ff41`). Fonte Poppins (Google Fonts).
-- Layout inspirado no template Sawad: cartão de perfil fixo à esquerda (vira bloco no topo abaixo de 960px) e seções com título grande em duas linhas (`.title` + `.muted`).
+- Um único tema escuro definido em variáveis no topo do `style.css` (`--bg`, `--surface`, `--line`, um **único** acento laranja `--accent` `#f46c38`). Fontes: Schibsted Grotesk (texto e títulos) e JetBrains Mono **só** para datas, horas e tags de tecnologia (Google Fonts).
+- Redesenho de 11/2026: topo em tela cheia (`.hero`: nome grande + baralho de capturas `.deck`), faixa de tecnologias em movimento (`.marquee`) e, no desktop, seções em duas colunas com título fixo. Não há mais cartão de perfil lateral. Sem eyebrows, sem glifos/emoji no lugar de ícones.
+- Movimento é parte do design: entrada do topo, revelação em sequência (`.reveal`), contadores dos certificados, barra de progresso e baralho que segue o mouse. Tudo precisa respeitar `prefers-reduced-motion`. As capturas do baralho são escolhidas à mão no `index.html`.
 - Conteúdo é **dado**, não HTML: projetos, formação e certificados ficam em `dados.js` e são renderizados por `script.js` / `projeto.html`.
 
 ## Estrutura
