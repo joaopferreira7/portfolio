@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2026-11-30b" />
+  <link rel="stylesheet" href="style.css?v=2026-11-30e" />
 </head>
 <body>
   <nav class="nav" aria-label="Principal">
@@ -44,15 +44,13 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="#inicio" class="active">Início</a>
-      <a href="#experiencia">Experiência</a>
       <a href="#projetos">Projetos</a>
+      <a href="#experiencia">Experiência</a>
       <a href="#formacao">Formação</a>
       <a href="#certificados">Certificados</a>
       <a href="#contato">Contato</a>
     </div>
   </nav>
-
-  <div class="progress" aria-hidden="true"></div>
 
   <div class="layout">
     <main>
@@ -103,6 +101,7 @@
             <span class="deck-cap"><strong>Protocolo Ômega</strong><span>Unreal Engine 5</span></span>
           </a>
         </div>
+        <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">Pausar animações</button>
       </section>
 
       <div class="marquee" aria-hidden="true">
@@ -112,9 +111,18 @@
         </div>
       </div>
 
+      <!-- Projetos -->
+      <section id="projetos" class="section">
+        <h2 class="title">Projetos</h2>
+        <div class="featured" id="featured-list"></div>
+        <h3 class="subtitle">Outros projetos</h3>
+        <div class="projects" id="project-list"></div>
+        <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Ver todos no GitHub →</a>
+      </section>
+
       <!-- Experiência -->
       <section id="experiencia" class="section">
-        <h2 class="title">Experiência<br /><span class="muted">&amp; Projetos</span></h2>
+        <h2 class="title">Experiência</h2>
         <div class="timeline">
           <article class="tl-item tl-main">
             <div>
@@ -129,7 +137,7 @@
             <div>
               <h3>Design de interface — Vitrine Bauru</h3>
               <p class="tl-org">UNISAGRADO · projeto de extensão com a SEDECON de Bauru</p>
-              <p>Marketplace que conecta pequenos empreendedores atendidos pela Secretaria de Desenvolvimento Econômico, Turismo e Inovação a consumidores da cidade. Fiquei com o design da interface e a identidade visual.</p>
+              <p>Marketplace para pequenos empreendedores da cidade. Fiquei com o design da interface e a identidade visual.</p>
             </div>
             <span class="tl-date">2026</span>
           </article>
@@ -137,7 +145,7 @@
             <div>
               <h3>Desenvolvedor — Fábrica de Software</h3>
               <p class="tl-org">UNISAGRADO · projeto de extensão (109 horas)</p>
-              <p>Desenvolvimento em equipe de websites, aplicativos e jogos com orientação de professores, prazos e apresentação de resultados. Dessa fase saiu a <a class="inline" href="projetos/jornada-do-bem.html">Jornada do Bem</a>, app em Flutter publicado na Play Store.</p>
+              <p>Websites, aplicativos e jogos em equipe. Dessa fase saiu a <a class="inline" href="projetos/jornada-do-bem.html">Jornada do Bem</a>, publicada na Play Store.</p>
             </div>
             <span class="tl-date">01/2025 — 07/2025</span>
           </article>
@@ -145,7 +153,7 @@
             <div>
               <h3>Desenvolvedor — sistema de avaliação do suporte financeiro</h3>
               <p class="tl-org">UNISAGRADO</p>
-              <p>Sistema para coletar e analisar feedbacks de atendimento, com SQL Server para as avaliações e um dashboard interativo para análise dos dados.</p>
+              <p>Coleta e análise de feedbacks de atendimento, com SQL Server e dashboard interativo.</p>
             </div>
             <span class="tl-date">08/2024 — 12/2024</span>
           </article>
@@ -153,7 +161,7 @@
             <div>
               <h3>Líder de equipe — jogo educativo “Reciclei!”</h3>
               <p class="tl-org">UNISAGRADO</p>
-              <p>Liderei o desenvolvimento de um jogo em Unity para ensinar reciclagem a crianças. O jogo ficou em <strong>3º lugar</strong> e foi <strong>publicado na Revista Científica InterAção</strong>.</p>
+              <p>Jogo em Unity sobre reciclagem para crianças: <strong>3º lugar</strong> e <strong>publicado na Revista Científica InterAção</strong>.</p>
               <p class="tl-links"><a href="https://www.linkedin.com/feed/update/urn:li:activity:7214701438134857729/" target="_blank" rel="noopener">Ver gameplay no LinkedIn ↗</a></p>
             </div>
             <span class="tl-date">03/2024 — 07/2024</span>
@@ -161,18 +169,9 @@
         </div>
       </section>
 
-      <!-- Projetos -->
-      <section id="projetos" class="section">
-        <h2 class="title">Projetos<br /><span class="muted">em destaque</span></h2>
-        <div class="featured" id="featured-list"></div>
-        <h3 class="subtitle">Outros projetos</h3>
-        <div class="projects" id="project-list"></div>
-        <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Ver todos no GitHub →</a>
-      </section>
-
       <!-- Formação -->
       <section id="formacao" class="section">
-        <h2 class="title">Formação<br /><span class="muted">&amp; Trajetória</span></h2>
+        <h2 class="title">Formação</h2>
         <div class="edu" id="edu-list"></div>
         <div class="edu-extra">
           <div>
@@ -184,26 +183,29 @@
             <div class="tags" id="other-courses"></div>
           </div>
         </div>
-        <h3 class="subtitle">Trajetória ano a ano</h3>
-        <ol class="journey" id="journey"></ol>
+        <details class="more">
+          <summary>Trajetória ano a ano</summary>
+          <ol class="journey" id="journey"></ol>
+        </details>
       </section>
 
       <!-- Certificados -->
       <section id="certificados" class="section">
-        <h2 class="title">Certificados<br /><span class="muted">&amp; Cursos</span></h2>
+        <h2 class="title">Certificados</h2>
         <div class="cert-stats" id="cert-stats"></div>
-        <div class="filters" role="tablist" aria-label="Filtrar certificados" id="cert-filters">
-          <button type="button" class="filter active" data-filter="todos" role="tab" aria-selected="true">Todos</button>
-          <button type="button" class="filter" data-filter="curso" role="tab" aria-selected="false">Cursos</button>
-          <button type="button" class="filter" data-filter="extensao" role="tab" aria-selected="false">Extensão</button>
-          <button type="button" class="filter" data-filter="evento" role="tab" aria-selected="false">Eventos e minicursos</button>
+        <div class="filters" role="group" aria-label="Filtrar certificados" id="cert-filters">
+          <button type="button" class="filter active" data-filter="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="filter" data-filter="curso" aria-pressed="false">Cursos</button>
+          <button type="button" class="filter" data-filter="extensao" aria-pressed="false">Extensão</button>
+          <button type="button" class="filter" data-filter="evento" aria-pressed="false">Eventos e minicursos</button>
         </div>
         <div class="certs" id="cert-list"></div>
+        <div><button type="button" class="btn-outline small" id="cert-more" aria-expanded="false" aria-controls="cert-list"></button></div>
       </section>
 
       <!-- Ferramentas -->
       <section id="ferramentas" class="section">
-        <h2 class="title">Stack &amp;<br /><span class="muted">Ferramentas</span></h2>
+        <h2 class="title">Ferramentas</h2>
         <h3 class="subtitle">Uso no dia a dia</h3>
         <div class="tools" id="tool-main"></div>
         <h3 class="subtitle">Também já trabalhei com</h3>
@@ -212,7 +214,7 @@
 
       <!-- Contato -->
       <section id="contato" class="section">
-        <h2 class="title">Vamos<br /><span class="muted">Conversar</span></h2>
+        <h2 class="title">Vamos conversar</h2>
         <form class="contact" id="contact-form">
           <label>Nome<input name="nome" placeholder="Seu nome" required /></label>
           <label>E-mail<input name="email" type="email" placeholder="seu@email.com" required /></label>
@@ -227,6 +229,9 @@
           <button class="btn full" type="submit">Enviar mensagem</button>
           <p class="form-note full" id="form-note" aria-live="polite">Prefere e-mail direto? <a href="mailto:jpf190617@gmail.com">jpf190617@gmail.com</a></p>
         </form>
+        <div class="contact-alt" aria-live="polite">
+          <button type="button" class="btn-outline small" id="copy-email">Copiar e-mail</button>
+        </div>
       </section>
 
       <footer class="footer">© <span id="year"></span> João Pedro Ferreira · Feito com HTML, CSS e JavaScript · Hospedado na Vercel</footer>
@@ -242,8 +247,8 @@
     </div>
   </dialog>
 
-  <script src="menu.js?v=2026-11-30b"></script>
-  <script src="dados.js?v=2026-11-30b"></script>
-  <script src="script.js?v=2026-11-30b"></script>
+  <script src="menu.js?v=2026-11-30e"></script>
+  <script src="dados.js?v=2026-11-30e"></script>
+  <script src="script.js?v=2026-11-30e"></script>
 </body>
 </html>

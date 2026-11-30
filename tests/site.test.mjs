@@ -166,7 +166,7 @@ test("index: sem violações axe serious/critical", async () => {
 
 // ---------- Menu ----------
 
-const ITENS_MENU = ["Início", "Experiência", "Projetos", "Formação", "Certificados", "Contato"];
+const ITENS_MENU = ["Início", "Projetos", "Experiência", "Formação", "Certificados", "Contato"];
 
 test("desktop: botão Menu oculto e os 6 links visíveis", async () => {
   const { page, contexto } = await abrir("index.html");
@@ -279,6 +279,28 @@ test("todo projeto com capa tem img/og/<id>.jpg em 1200×630", () => {
       const { w, h } = dimensoes(og);
       if (w !== 1200 || h !== 630) problemas.push(`${p.id}: ${w}×${h}`);
     }
+  }
+  assert.deepEqual(problemas, []);
+});
+
+test("todo projeto (menos o Concilig App, sem capturas) tem capa e galeria que existem", () => {
+  const problemas = [];
+  for (const p of dadosDoSite().filter((p) => p.id !== "concilig-app")) {
+    if (!p.image) problemas.push(`${p.id}: sem capa`);
+    if (!p.gallery?.length) problemas.push(`${p.id}: sem galeria`);
+    for (const src of [p.image, ...(p.gallery || [])].filter(Boolean))
+      if (!existsSync(join(RAIZ, src))) problemas.push(`${p.id}: não existe ${src}`);
+  }
+  assert.deepEqual(problemas, []);
+});
+
+test("nenhum repositório privado é linkado", () => {
+  const privados = ["conta-ate-cem", "controle-financeiro-pessoal", "circulos"];
+  const problemas = [];
+  for (const p of dadosDoSite()) {
+    if (privados.includes(p.repo)) problemas.push(`${p.id}: repo ${p.repo}`);
+    for (const l of p.links || [])
+      if (privados.some((r) => l.url.includes(`github.com/joaopferreira7/${r}`))) problemas.push(`${p.id}: ${l.url}`);
   }
   assert.deepEqual(problemas, []);
 });
@@ -510,4 +532,267 @@ test("contador de certificados termina no valor certo", async () => {
   await page.waitForTimeout(1600); // a contagem não pode passar do total
   assert.equal(await page.locator("#cert-stats strong").first().textContent(), total);
   await contexto.close();
+});
+
+// ---------- Movimento e interação ----------
+
+test("galeria: botões e setas do teclado passam de imagem; Esc fecha", async () => {
+  const { page, contexto, erros } = await abrir("projetos/protocolo-omega.html");
+  await page.click(".gallery button");
+  const src = () => page.getAttribute("#lightbox-img", "src");
+  const aberto = () => page.evaluate(() => document.getElementById("lightbox").open);
+  const primeira = await src();
+  await page.click("#lightbox-next");
+  const segunda = await src();
+  const aindaAberto = await aberto();
+  await page.keyboard.press("ArrowRight");
+  const terceira = await src();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  const volta = await src();
+  await page.click("#lightbox-prev");
+  const ultima = await src();
+  const contador = await page.textContent("#lightbox-count");
+  await page.keyboard.press("Escape");
+  const fechado = !(await aberto());
+  await contexto.close();
+  assert.deepEqual(erros, []);
+  assert.ok(aindaAberto, "o botão de avançar fechou a galeria");
+  assert.equal(new Set([primeira, segunda, terceira]).size, 3);
+  assert.equal(volta, primeira);
+  assert.match(ultima, /blueprint-disparo\.webp$/);
+  assert.equal(contador.trim(), "8 de 8");
+  assert.ok(fechado);
+});
+
+test('cada página de projeto leva ao "Próximo projeto", fechando o ciclo', () => {
+  const lista = comPagina();
+  const problemas = [];
+  lista.forEach((p, i) => {
+    const proximo = lista[(i + 1) % lista.length];
+    const html = readFileSync(join(RAIZ, "projetos", `${p.id}.html`), "utf8");
+    const m = html.match(/<a class="next-project" href="([^"]+)"/);
+    if (m?.[1] !== `${proximo.id}.html`) problemas.push(`${p.id}: ${m?.[1]}`);
+  });
+  assert.deepEqual(problemas, []);
+});
+
+test('botão "Copiar e-mail" copia o endereço e confirma', async () => {
+  const { page, contexto } = await abrir("index.html");
+  await contexto.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.click("#copy-email");
+  await page.waitForFunction(() => /copiado/i.test(document.getElementById("copy-email").textContent), null, { timeout: 3000 });
+  const copiado = await page.evaluate(() => navigator.clipboard.readText());
+  await contexto.close();
+  assert.equal(copiado, "jpf190617@gmail.com");
+});
+
+test("filtros de certificados são botões de alternância (aria-pressed), sem papéis de aba", async () => {
+  const { page, contexto } = await abrir("index.html");
+  await page.click('[data-filter="curso"]');
+  const r = await page.evaluate(() => ({
+    abas: document.querySelectorAll('#cert-filters [role="tab"], #cert-filters[role="tablist"]').length,
+    grupo: document.getElementById("cert-filters").getAttribute("role"),
+    pressionados: [...document.querySelectorAll('#cert-filters [aria-pressed="true"]')].map((b) => b.dataset.filter),
+  }));
+  await contexto.close();
+  assert.deepEqual(r, { abas: 0, grupo: "group", pressionados: ["curso"] });
+});
+
+test("há um botão para pausar as animações contínuas", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const estado = () =>
+    page.evaluate(() => ({
+      faixa: getComputedStyle(document.querySelector(".marquee-track")).animationPlayState,
+      baralho: getComputedStyle(document.querySelector(".deck-card")).animationPlayState,
+      pressionado: document.getElementById("motion-toggle").getAttribute("aria-pressed"),
+    }));
+  await page.mouse.move(5, 5);
+  const antes = await estado();
+  await page.click("#motion-toggle");
+  await page.mouse.move(5, 5);
+  const depois = await estado();
+  await contexto.close();
+  assert.equal(antes.faixa, "running");
+  assert.equal(antes.pressionado, "false");
+  assert.equal(depois.faixa, "paused");
+  assert.equal(depois.baralho.split(", ").at(-1), "paused"); // a flutuação para; a entrada termina
+  assert.equal(depois.pressionado, "true");
+});
+
+test("baralho do topo: o foco do teclado traz a captura para a frente", async () => {
+  const { page, contexto } = await abrir("index.html");
+  await page.focus(".social a:last-child");
+  await page.keyboard.press("Tab");
+  const z = await page.evaluate(() => ({
+    classe: document.activeElement.className,
+    z: getComputedStyle(document.activeElement).zIndex,
+  }));
+  await contexto.close();
+  assert.equal(z.classe, "deck-card");
+  assert.equal(z.z, "5");
+});
+
+test("passar o mouse num projeto com vídeo toca uma prévia muda; sair remove", async () => {
+  const { page, contexto } = await abrir("index.html");
+  await revelarTudo(page);
+  const cartao = page.locator('[data-video]').first();
+  await cartao.scrollIntoViewIfNeeded();
+  const antes = await page.locator("video").count();
+  await cartao.hover();
+  const durante = await page.$$eval("video", (l) => l.map((v) => ({ muted: v.muted, loop: v.loop, src: v.getAttribute("src") })));
+  await page.mouse.move(2, 400);
+  await page.waitForTimeout(100);
+  const depois = await page.locator("video").count();
+  await contexto.close();
+  assert.equal(antes, 0);
+  assert.equal(durante.length, 1);
+  assert.ok(durante[0].muted && durante[0].loop && durante[0].src.endsWith(".mp4"));
+  assert.equal(depois, 0);
+});
+
+test("a capa do cartão e a capa da página do projeto compartilham o nome de transição", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const nomeNoInicio = await page.$eval('img[src="img/projetos/meu-bolso/inicio.webp"]', (i) => i.style.viewTransitionName);
+  await page.goto(page.url().replace(/index\.html$/, "projetos/meu-bolso.html"));
+  const nomeNaPagina = await page.$eval(".page-cover", (i) => i.style.viewTransitionName);
+  await contexto.close();
+  assert.equal(nomeNoInicio, "capa-meu-bolso");
+  assert.equal(nomeNaPagina, "capa-meu-bolso");
+});
+
+// ---------- Página inicial: o que o recrutador vê primeiro ----------
+
+test("início: projetos vêm antes da experiência", async () => {
+  const { page, contexto } = await abrir("/");
+  const secoes = await page.$$eval("main > section", (l) => l.map((s) => s.id));
+  await contexto.close();
+  assert.deepEqual(secoes, ["inicio", "projetos", "experiencia", "formacao", "certificados", "ferramentas", "contato"]);
+});
+
+test("destaques: imagem primeiro, sem caixa, com texto de até duas linhas; o primeiro é maior", async () => {
+  const { page, contexto } = await abrir("/");
+  const cartoes = await page.$$eval(".feat", (l) =>
+    l.map((f) => {
+      const estilo = getComputedStyle(f);
+      return {
+        primeiro: f.firstElementChild.className,
+        imagens: f.querySelectorAll(".feat-shot img").length,
+        blocos: f.querySelectorAll("dl").length,
+        resumo: f.querySelector(".feat-resumo")?.textContent.trim().length || 0,
+        caixa: parseFloat(estilo.borderTopWidth) > 0 || estilo.backgroundColor !== "rgba(0, 0, 0, 0)",
+        largura: f.getBoundingClientRect().width,
+        titulo: f.querySelector("h3").textContent,
+      };
+    })
+  );
+  await contexto.close();
+  for (const c of cartoes) {
+    assert.equal(c.primeiro, "feat-shot", c.titulo);
+    assert.ok(c.imagens >= 1, c.titulo);
+    assert.equal(c.blocos, 0, c.titulo);
+    assert.ok(c.resumo > 0 && c.resumo <= 130, `${c.titulo}: ${c.resumo} caracteres`);
+    assert.equal(c.caixa, false, c.titulo);
+  }
+  assert.ok(cartoes[0].largura > cartoes[1].largura * 1.8);
+});
+
+test("destaques de app vertical mostram três telas", async () => {
+  const { page, contexto } = await abrir("/");
+  const telas = await page.locator(".feat", { hasText: "Círculos" }).locator(".telas img").count();
+  await contexto.close();
+  assert.equal(telas, 3);
+});
+
+test('certificados: mostra 4 e o botão "Ver todos" revela o resto', async () => {
+  const { page, contexto } = await abrir("/");
+  const visiveis = () => page.locator(".cert:not([hidden])").count();
+  const botao = page.locator("#cert-more");
+  const total = await page.locator(".cert").count();
+  const antes = [await visiveis(), (await botao.textContent()).trim(), await botao.getAttribute("aria-expanded")];
+  await botao.click();
+  const depois = [await visiveis(), await botao.getAttribute("aria-expanded")];
+  await botao.click();
+  const recolhido = await visiveis();
+  await page.click('[data-filter="evento"]');
+  const noFiltro = [await visiveis(), await botao.isVisible()];
+  await page.click('[data-filter="todos"]');
+  const deVolta = [await visiveis(), await botao.isVisible()];
+  await contexto.close();
+  assert.deepEqual(antes, [4, `Ver todos os ${total} certificados`, "false"]);
+  assert.deepEqual(depois, [total, "true"]);
+  assert.equal(recolhido, 4);
+  assert.deepEqual(noFiltro, [4, false]);
+  assert.deepEqual(deVolta, [4, true]);
+});
+
+test("trajetória ano a ano fica recolhida; títulos de seção têm uma cor só", async () => {
+  const { page, contexto } = await abrir("/");
+  const r = await page.evaluate(() => {
+    const d = document.getElementById("journey").closest("details");
+    return { recolhida: Boolean(d) && !d.open, duasCores: document.querySelectorAll(".section > .title .muted").length };
+  });
+  await contexto.close();
+  assert.deepEqual(r, { recolhida: true, duasCores: 0 });
+});
+
+test("entrada ao rolar só nos destaques e nos contadores; sem barra de progresso", async () => {
+  const { page, contexto } = await abrir("/");
+  const r = await page.evaluate(() => ({
+    outros: [...document.querySelectorAll(".reveal")].filter((e) => !e.matches(".feat, .stat")).length,
+    total: document.querySelectorAll(".reveal").length,
+    barra: document.querySelectorAll(".progress").length,
+  }));
+  await contexto.close();
+  assert.equal(r.outros, 0);
+  assert.ok(r.total > 0);
+  assert.equal(r.barra, 0);
+});
+
+for (const caminho of ["index.html", "projetos/chronomundi.html"]) {
+  test(`celular: alvos de toque com pelo menos 40 px em ${caminho}`, async () => {
+    const { page, contexto } = await abrir(caminho, { celular: true });
+    await revelarTudo(page);
+    await page.click(".nav-toggle");
+    await page.waitForTimeout(400);
+    const baixos = await page.$$eval(
+      ".nav-brand, .nav-toggle, .nav-links a, .btn, .btn-outline, .filter, .back, .tl-links a, summary, .social a, .cert",
+      (l) =>
+        l
+          .filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 39.5)
+          .map((e) => `${e.className || e.tagName}: ${e.textContent.trim().slice(0, 30)}`)
+    );
+    await contexto.close();
+    assert.deepEqual(baixos, []);
+  });
+}
+
+test("pressionar uma captura do topo dá retorno visual (toque)", async () => {
+  const { page, contexto } = await abrir("/");
+  await page.waitForTimeout(2200); // entrada do baralho
+  const caixa = await page.locator(".deck-card").nth(2).boundingBox();
+  await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1200);
+  const escala = await page
+    .locator(".deck-card img")
+    .nth(2)
+    .evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a);
+  await contexto.close();
+  assert.ok(escala < 1, `escala ${escala}`);
+});
+
+test("menu: numa seção sem link (Ferramentas) nenhuma outra fica marcada", async () => {
+  const { page, contexto } = await abrir("/");
+  await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
+  const marcados = async (id) => {
+    await page.evaluate((i) => document.getElementById(i).scrollIntoView(), id);
+    await page.waitForTimeout(500);
+    return page.$$eval(".nav-links a.active", (l) => l.map((a) => a.textContent));
+  };
+  const certificados = await marcados("certificados");
+  const ferramentas = await marcados("ferramentas");
+  await contexto.close();
+  assert.deepEqual(certificados, ["Certificados"]);
+  assert.deepEqual(ferramentas, []);
 });

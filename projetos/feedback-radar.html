@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feedback Radar — João Pedro Ferreira</title>
+  <meta name="description" content="Classifica avaliações de clientes com IA generativa e gera um painel e uma lista de prioridades de melhoria para pequenos negócios." />
+  <link rel="canonical" href="https://joaopferreira.vercel.app/projetos/feedback-radar" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="João Pedro Ferreira" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://joaopferreira.vercel.app/projetos/feedback-radar" />
+  <meta property="og:title" content="Feedback Radar — João Pedro Ferreira" />
+  <meta property="og:description" content="Classifica avaliações de clientes com IA generativa e gera um painel e uma lista de prioridades de melhoria para pequenos negócios." />
+  <meta property="og:image" content="https://joaopferreira.vercel.app/img/og/feedback-radar.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="https://github.com/joaopferreira7.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css?v=2026-11-30e" />
+</head>
+<body>
+  <nav class="nav" aria-label="Principal">
+    <a class="nav-brand" href="../#inicio">João Pedro Ferreira</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav-links" id="nav-links">
+      <a href="../#inicio">Início</a>
+      <a href="../#projetos" class="active">Projetos</a>
+      <a href="../#experiencia">Experiência</a>
+      <a href="../#formacao">Formação</a>
+      <a href="../#certificados">Certificados</a>
+      <a href="../#contato">Contato</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <a class="back" href="../#projetos">← Voltar para projetos</a>
+    <p class="page-kind">IA generativa · projeto acadêmico</p>
+    <h1 class="title">Feedback Radar</h1>
+    <p class="page-lead">Classifica avaliações de clientes com IA generativa e gera um painel e uma lista de prioridades de melhoria para pequenos negócios.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">Streamlit</span><span class="tag">Gemini</span><span class="tag">pandas</span><span class="tag">pytest</span></div>
+    <div class="feat-links"><a class="btn-outline small" href="https://github.com/joaopferreira7/feedback-radar" target="_blank" rel="noopener">Código no GitHub ↗</a></div>
+    <img class="page-cover" src="../img/projetos/feedback-radar/painel.webp" alt="" style="view-transition-name: capa-feedback-radar" />
+
+    <section class="page-section">
+      <h2>Como foi feito</h2>
+      <ul class="how">
+        <li>A partir de um CSV, o modelo classifica sentimento, temas e intensidade de cada avaliação</li>
+        <li>O impacto de cada tema é calculado pelo código, não pelo modelo</li>
+        <li>Agente analista que responde perguntas consultando as avaliações em vários passos</li>
+        <li>Comparação entre três modelos (Gemini, GPT-OSS via Groq e MiniMax via NVIDIA)</li>
+        <li>Anonimização de dados pessoais antes do envio ao modelo</li>
+        <li>Relatório de prioridades exportável e testes com pytest</li>
+        <li>Capturas no modo simulado (regras, sem IA), com avaliações fictícias</li>
+      </ul>
+    </section>
+    <section class="page-section">
+      <h2>Capturas de tela</h2>
+      <div class="gallery">
+        <button type="button" data-src="../img/projetos/feedback-radar/painel.webp" aria-label="Ampliar captura 1 de 5"><img src="../img/projetos/feedback-radar/painel-thumb.webp" alt="Captura 1 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/painel-2.webp" aria-label="Ampliar captura 2 de 5"><img src="../img/projetos/feedback-radar/painel-2-thumb.webp" alt="Captura 2 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/prioridades.webp" aria-label="Ampliar captura 3 de 5"><img src="../img/projetos/feedback-radar/prioridades-thumb.webp" alt="Captura 3 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/analista.webp" aria-label="Ampliar captura 4 de 5"><img src="../img/projetos/feedback-radar/analista-thumb.webp" alt="Captura 4 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/dados.webp" aria-label="Ampliar captura 5 de 5"><img src="../img/projetos/feedback-radar/dados-thumb.webp" alt="Captura 5 do Feedback Radar" loading="lazy" /></button>
+      </div>
+    </section>
+    <a class="next-project" href="ecos-de-aldenor.html">
+      <img src="../img/projetos/ecos-de-aldenor/floresta.webp" alt="" loading="lazy" />
+      <span class="next-text"><span>Próximo projeto</span><strong>Ecos de Aldenor</strong></span>
+      <span class="next-arrow" aria-hidden="true">→</span>
+    </a>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
+    <img id="lightbox-img" alt="" />
+    <div class="lightbox-bar">
+      <button type="button" id="lightbox-prev">← Anterior</button>
+      <span id="lightbox-count" aria-live="polite"></span>
+      <button type="button" id="lightbox-next">Próxima →</button>
+      <button type="button" id="lightbox-close">Fechar</button>
+    </div>
+  </dialog>
+
+  <script src="../menu.js?v=2026-11-30e"></script>
+  <script src="../galeria.js?v=2026-11-30e"></script>
+</body>
+</html>

@@ -18,7 +18,7 @@
         {
           "type": "query",
           "key": "id",
-          "value": "(?<id>jornada-do-bem|chronomundi|protocolo-omega)"
+          "value": "(?<id>meu-bolso|fintrack|circulos|autoleitura|jornada-do-bem|conta-ate-cem|feedback-radar|ecos-de-aldenor|chronomundi|protocolo-omega|lumi)"
         }
       ],
       "destination": "/projetos/:id",

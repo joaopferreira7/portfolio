@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css?v=2026-11-30b" />
+  <link rel="stylesheet" href="../style.css?v=2026-11-30e" />
 </head>
 <body>
   <nav class="nav" aria-label="Principal">
@@ -29,8 +29,8 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="../#inicio">Início</a>
-      <a href="../#experiencia">Experiência</a>
       <a href="../#projetos" class="active">Projetos</a>
+      <a href="../#experiencia">Experiência</a>
       <a href="../#formacao">Formação</a>
       <a href="../#certificados">Certificados</a>
       <a href="../#contato">Contato</a>
@@ -85,13 +85,24 @@
         <button type="button" data-src="../img/projetos/chronomundi/cena9.webp" aria-label="Ampliar captura 9 de 9"><img src="../img/projetos/chronomundi/cena9-thumb.webp" alt="Captura 9 do ChronoMundi" loading="lazy" /></button>
       </div>
     </section>
+    <a class="next-project" href="protocolo-omega.html">
+      <img src="../img/projetos/protocolo-omega/terceira-pessoa.webp" alt="" loading="lazy" />
+      <span class="next-text"><span>Próximo projeto</span><strong>Protocolo Ômega</strong></span>
+      <span class="next-arrow" aria-hidden="true">→</span>
+    </a>
   </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
     <img id="lightbox-img" alt="" />
+    <div class="lightbox-bar">
+      <button type="button" id="lightbox-prev">← Anterior</button>
+      <span id="lightbox-count" aria-live="polite"></span>
+      <button type="button" id="lightbox-next">Próxima →</button>
+      <button type="button" id="lightbox-close">Fechar</button>
+    </div>
   </dialog>
 
-  <script src="../menu.js?v=2026-11-30b"></script>
-  <script src="../galeria.js?v=2026-11-30b"></script>
+  <script src="../menu.js?v=2026-11-30e"></script>
+  <script src="../galeria.js?v=2026-11-30e"></script>
 </body>
 </html>

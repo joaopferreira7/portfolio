@@ -15,21 +15,21 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 - HTML, CSS e JavaScript puros. **Sem build, sem framework, sem npm no site.** Abrir o `index.html` num servidor estático tem de bastar.
 - Um único tema escuro definido em variáveis no topo do `style.css` (`--bg`, `--surface`, `--line`, um **único** acento laranja `--accent` `#f46c38`). Fontes: Schibsted Grotesk (texto e títulos) e JetBrains Mono **só** para datas, horas e tags de tecnologia (Google Fonts).
 - Redesenho de 11/2026: topo em tela cheia (`.hero`: nome grande + baralho de capturas `.deck`), faixa de tecnologias em movimento (`.marquee`) e, no desktop, seções em duas colunas com título fixo. Não há mais cartão de perfil lateral. Sem eyebrows, sem glifos/emoji no lugar de ícones.
-- Movimento é parte do design: entrada do topo, revelação em sequência (`.reveal`), contadores dos certificados, barra de progresso e baralho que segue o mouse. Tudo precisa respeitar `prefers-reduced-motion`. As capturas do baralho são escolhidas à mão no `index.html`.
+- Movimento é parte do design, concentrado: entrada do topo, baralho que segue o mouse, destaques e contadores dos certificados entrando ao rolar (`.reveal`, só neles) e a transição da capa para a página do projeto. Tudo precisa respeitar `prefers-reduced-motion`. As capturas do baralho são escolhidas à mão no `index.html`. Alvos clicáveis não se deslocam no hover; animação contínua tem de poder ser pausada (botão "Pausar animações").
 - Conteúdo é **dado**, não HTML: projetos, formação e certificados ficam em `dados.js` e são renderizados por `script.js` / `projeto.html`.
 
 ## Estrutura
 
 | Arquivo | Papel |
 |---|---|
-| `index.html` | Página única: Início, Experiência & Projetos (timeline), Projetos, Formação & Trajetória, Certificados & Cursos, Stack & Ferramentas, Contato |
+| `index.html` | Página única, nesta ordem: Início, Projetos, Experiência (timeline), Formação (trajetória recolhida), Certificados (4 à vista + "Ver todos"), Ferramentas, Contato. Alvos de toque com pelo menos 40 px |
 | `projetos/<id>.html` | **Gerados** por `tools/gerar-paginas.mjs` a partir do `dados.js`: página de cada projeto com título, descrição, canonical e Open Graph próprios (vídeo, problema/o que fiz/resultado, "como foi feito", galeria). Nunca edite à mão |
 | `projeto.html` | Endereço antigo (`projeto.html?id=<id>`): redireciona para `projetos/<id>.html` (no ar, o `vercel.json` faz um 308 antes). Mostra "Projeto não encontrado" se o id não existir |
 | `menu.js` | Menu recolhível do celular (botão "Menu" abaixo de 641 px). Carregado em todas as páginas |
 | `galeria.js` | Lightbox das galerias das páginas de projeto (miniatura → imagem grande em `data-src`) |
 | `404.html` | Página de erro (a Vercel serve sozinha). Usa caminhos absolutos (`/style.css`) |
 | `robots.txt`, `sitemap.xml` | SEO. O `sitemap.xml` é **gerado** junto com as páginas de projeto |
-| `tools/` | Geradores que rodam na sua máquina, nunca no site: `gerar-paginas.mjs` (Node) e `gerar-imagens.py` (Python + Pillow) |
+| `tools/` | Ferramentas que rodam na sua máquina, nunca no site: `importar-projetos.mjs` (traz projetos novos do GitHub), `gerar-paginas.mjs` (Node) e `gerar-imagens.py` (Python + Pillow) |
 | `tests/` | Testes automáticos (Playwright + axe-core). Não fazem parte do site |
 | `img/og/<id>.jpg` | **Gerados**: prévias 1200×630 de cada projeto com capa |
 | `dados.js` | **Fonte de verdade do conteúdo**: `projectsData`, `education`, `languages`, `otherCourses`, `journey`, `certificates`. Comentário no topo explica cada campo |
@@ -52,7 +52,20 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 
 ## Como adicionar conteúdo
 
-- **Projeto:** novo objeto em `projectsData` (`dados.js`). `featured: true` → aparece em destaque no formato problema → o que fiz → resultado. Com `gallery` ou `video` ganha página própria; sem eles o card abre o GitHub (`repo`).
+### Projeto novo, automático
+
+1. No repositório do projeto (GitHub), adicione o tópico `portfolio` e uma descrição de pelo menos 50 caracteres.
+2. Imagens: crie a pasta `.portfolio/` no repositório com as capturas (`01-....png`; a primeira em ordem alfabética vira a capa; um `.mp4` vira o vídeo). Sem a pasta, o site informado no repositório é fotografado. Opcional: `.portfolio/projeto.json` com `name`, `kind`, `desc`, `tags`, `featured`, `problem`, `did`, `result`, `highlights`.
+3. Aqui, rode `node tools/importar-projetos.mjs`. Ele escreve a entrada no bloco `// <importados>` do `dados.js`, converte as imagens, troca a versão de cache e roda os geradores. Não faz commit.
+4. **Antes de publicar**, abra cada imagem (regra 2, privacidade), confira os textos (regra 1) e rode os testes. Repositório privado entra sem link de código.
+
+Para refazer um projeto importado, apague a entrada dele no `dados.js` e a pasta em `img/projetos/`, e rode de novo.
+
+Jogos sem site precisam das capturas na pasta `.portfolio/`. Nunca publique foto de dataset com licença só acadêmica (ex.: UFPR-AMR, do AutoLeitura).
+
+### À mão
+
+- **Projeto:** novo objeto em `projectsData` (`dados.js`). `featured: true` → aparece em destaque na página inicial, com imagem grande e o `resumo` (uma ou duas linhas); problema → o que fiz → resultado ficam na página do projeto. Com `gallery` ou `video` ganha página própria; sem eles o card abre o GitHub (`repo`).
 - **Depois de mexer em `dados.js` ou em imagens de projeto, rode os geradores** e commite o que eles produzirem:
   ```bash
   python3 tools/gerar-imagens.py   # miniaturas -thumb.webp e prévias img/og/<id>.jpg
