@@ -62,7 +62,7 @@ const projectsData = [
     resumo: "API REST em Flask, frontend SPA e IA para finanças pessoais, com JWT, testes e Docker.",
     problem: "Aplicação de finanças pessoais com API REST, frontend SPA e integração com IA.",
     did: "Criei do zero (API REST, SPA e Docker) e reescrevi na v2 com Clean Architecture, Service Layer, Repository Pattern, Marshmallow, autenticação JWT e isolamento multi-tenant. Integrei IA ao backend e migrei o provedor (Anthropic → Groq → Gemini).",
-    result: "Testes com pytest expuseram bugs reais, e uma auditoria técnica própria levantou 23 achados, incluindo segredos no código, JWT em localStorage e prompt injection no endpoint de IA.",
+    result: "Testes com pytest expuseram bugs reais, e uma auditoria técnica própria levantou 23 achados. Corrigi as falhas de segurança, como segredos no código, JWT em localStorage e prompt injection no endpoint de IA.",
     tags: ["Python", "Flask", "JWT", "pytest", "Docker"],
     repo: "FinTrack",
     color: "linear-gradient(135deg,#2ecc8f,#117a52)",
