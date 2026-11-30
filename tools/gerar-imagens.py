@@ -35,7 +35,7 @@ def ler_projetos():
         "process.stdout.write(JSON.stringify(vm.runInNewContext(c+';({projectsData})',{}).projectsData));"
     )
     saida = subprocess.run(
-        ["node", "-e", codigo, str(RAIZ / "dados.js")], check=True, capture_output=True, text=True
+        ["node", "-e", codigo, str(RAIZ / "dados.js")], check=True, capture_output=True, text=True, encoding="utf-8"
     ).stdout
     return json.loads(saida)
 
