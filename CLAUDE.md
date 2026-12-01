@@ -22,7 +22,7 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 
 | Arquivo | Papel |
 |---|---|
-| `index.html` | Página única, nesta ordem: Início, Projetos, Sobre ("Além do código"), Experiência (timeline), Formação (trajetória recolhida), Certificados (4 à vista + "Ver todos"), Ferramentas (Stack com categoria, descrição e filtro, dados em `toolsMain` no `script.js`), Contato. Alvos de toque com pelo menos 40 px. O menu recolhe abaixo de 961 px |
+| `index.html` | Página única, nesta ordem: Início, Projetos (filtro por `area` do `dados.js`), Sobre ("Além do código"), Experiência (timeline), Formação (trajetória recolhida), Certificados (4 à vista + "Ver todos"), Ferramentas (Stack com categoria, descrição e filtro, dados em `toolsMain` no `script.js`), Contato. Alvos de toque com pelo menos 40 px. O menu recolhe abaixo de 961 px |
 | `projetos/<id>.html` | **Gerados** por `tools/gerar-paginas.mjs` a partir do `dados.js`: página de cada projeto com título, descrição, canonical e Open Graph próprios (vídeo, problema/o que fiz/resultado, "como foi feito", galeria). Nunca edite à mão |
 | `projeto.html` | Endereço antigo (`projeto.html?id=<id>`): redireciona para `projetos/<id>.html` (no ar, o `vercel.json` faz um 308 antes). Mostra "Projeto não encontrado" se o id não existir |
 | `menu.js` | Menu recolhível do celular (botão "Menu" abaixo de 641 px). Carregado em todas as páginas |
@@ -55,7 +55,7 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 ### Projeto novo, automático
 
 1. No repositório do projeto (GitHub), adicione o tópico `portfolio` e uma descrição de pelo menos 50 caracteres.
-2. Imagens: crie a pasta `.portfolio/` no repositório com as capturas (`01-....png`; a primeira em ordem alfabética vira a capa; um `.mp4` vira o vídeo). Sem a pasta, o site informado no repositório é fotografado. Opcional: `.portfolio/projeto.json` com `name`, `kind`, `desc`, `tags`, `featured`, `problem`, `did`, `result`, `highlights`.
+2. Imagens: crie a pasta `.portfolio/` no repositório com as capturas (`01-....png`; a primeira em ordem alfabética vira a capa; um `.mp4` vira o vídeo). Sem a pasta, o site informado no repositório é fotografado. Opcional: `.portfolio/projeto.json` com `name`, `kind`, `area` (`web`, `ia`, `mobile` ou `jogos`; sem ele o projeto só aparece em "Todos"), `desc`, `tags`, `featured`, `problem`, `did`, `result`, `highlights`.
 3. Aqui, rode `node tools/importar-projetos.mjs`. Ele escreve a entrada no bloco `// <importados>` do `dados.js`, converte as imagens, troca a versão de cache e roda os geradores. Não faz commit.
 4. **Antes de publicar**, abra cada imagem (regra 2, privacidade), confira os textos (regra 1) e rode os testes. Repositório privado entra sem link de código.
 

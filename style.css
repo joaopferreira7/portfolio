@@ -229,7 +229,8 @@ a.inline:hover { text-decoration: underline; }
 /* ---------- Projetos em destaque ---------- */
 .featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 28px; margin-bottom: 24px; }
 .feat { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.feat:first-child { grid-column: 1 / -1; }
+.feat.primeiro { grid-column: 1 / -1; }
+.feat[hidden], .project[hidden], .subtitle[hidden] { display: none; }
 .feat-shot { position: relative; display: block; overflow: hidden; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); transition: border-color .35s; }
 .feat:hover .feat-shot { border-color: #3b3c3d; }
 .feat-shot .midia { width: 100%; }
@@ -239,7 +240,7 @@ a.inline:hover { text-decoration: underline; }
   transition: transform .8s var(--ease);
 }
 .feat:hover .feat-thumb { transform: scale(1.03); }
-.feat:first-child .feat-thumb { aspect-ratio: 16 / 8; }
+.feat.primeiro .feat-thumb { aspect-ratio: 16 / 8; }
 .feat-thumb.telas { display: flex; justify-content: center; align-items: center; gap: 4%; padding: 5%; overflow: hidden; }
 .telas img { height: 100%; width: auto; min-width: 0; border-radius: 10px; border: 1px solid #333435; }
 .feat-badge {
@@ -253,7 +254,7 @@ a.inline:hover { text-decoration: underline; }
 .feat-kind { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .feat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 6px 0 6px; }
 .feat h3 { font-size: 24px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; }
-.feat:first-child h3 { font-size: 30px; }
+.feat.primeiro h3 { font-size: 30px; }
 .feat-num { font-family: var(--mono); font-size: 12px; color: var(--soft); }
 .feat-resumo { color: var(--soft); font-size: 15px; max-width: 68ch; }
 .feat-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -504,7 +505,7 @@ img.project-thumb { object-fit: cover; }
 @keyframes ampliar { from { opacity: 0; scale: .96; } }
 .nav-toggle[aria-expanded="true"] + .nav-links { animation: abrir .25s var(--ease); }
 .lightbox[open] { animation: ampliar .3s var(--ease); }
-.cert.troca, .stack-card.troca { animation: ampliar .45s var(--ease) backwards; }
+.cert.troca, .stack-card.troca, .feat.troca, .project.troca { animation: ampliar .45s var(--ease) backwards; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
@@ -554,9 +555,9 @@ img.project-thumb { object-fit: cover; }
   .hero-name { font-size: clamp(46px, 14.5vw, 64px); }
   .hero-art { height: 240px; }
   .featured { grid-template-columns: minmax(0, 1fr); gap: 44px; }
-  .feat:first-child .feat-thumb { aspect-ratio: 16 / 10; }
+  .feat.primeiro .feat-thumb { aspect-ratio: 16 / 10; }
   .feat-thumb { font-size: 36px; }
-  .feat:first-child h3, .feat h3 { font-size: 23px; }
+  .feat.primeiro h3, .feat h3 { font-size: 23px; }
   .project { align-items: flex-start; gap: 14px; padding: 14px 4px; }
   .project-thumb { width: 72px; height: 72px; font-size: 20px; }
   .project-body h3 { font-size: 18px; }
@@ -583,6 +584,6 @@ img.project-thumb { object-fit: cover; }
   .hero-name .ln > span, .intro, .hero-art, .marquee-track, .hero-status .dot { animation: none !important; }
   .hero-art, .feat-shot, .feat-thumb, .project-thumb, .btn, .btn-outline, .social a, .arrow, .next-arrow, .next-project { transition: none; }
   .motion-toggle { display: none; }
-  .nav-toggle[aria-expanded="true"] + .nav-links, .lightbox[open], .cert.troca, .stack-card.troca { animation: none; }
+  .nav-toggle[aria-expanded="true"] + .nav-links, .lightbox[open], .cert.troca, .stack-card.troca, .feat.troca, .project.troca { animation: none; }
   .more summary::before { transition: none; }
 }

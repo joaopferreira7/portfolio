@@ -26,7 +26,7 @@
     "worksFor": { "@type": "Organization", "name": "Yank Solutions" },
     "alumniOf": { "@type": "CollegeOrUniversity", "name": "UNISAGRADO" },
     "address": { "@type": "PostalAddress", "addressLocality": "Bauru", "addressRegion": "SP", "addressCountry": "BR" },
-    "knowsAbout": ["Java", "Python", "Flask", "APIs REST", "SQL", "C#", "Unity", "RPA"],
+    "knowsAbout": ["Java", "Spring Boot", "Python", "Flask", "APIs REST", "SQL", "C#", "Unity", "RPA"],
     "sameAs": [
       "https://github.com/joaopferreira7",
       "https://www.linkedin.com/in/joaopedroferreira19"
@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="img/hero/escultura.webp" imagesrcset="img/hero/escultura-800.webp 800w, img/hero/escultura.webp 1600w" imagesizes="(max-width: 960px) 100vw, 1244px" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=2026-12-01b" />
+  <link rel="stylesheet" href="style.css?v=2026-12-01c" />
 </head>
 <body>
   <nav class="nav" aria-label="Principal">
@@ -100,8 +100,8 @@
         <p class="faixa-rotulo">Ferramentas do meu dia a dia</p>
         <div class="marquee">
           <div class="marquee-track">
-            <span>Java</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
-            <span>Java</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+            <span>Java</span><span>Spring Boot</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+            <span>Java</span><span>Spring Boot</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
           </div>
         </div>
       </div>
@@ -110,8 +110,15 @@
       <section id="projetos" class="section">
         <p class="kicker"><span>01 /</span> Projetos selecionados</p>
         <h2 class="title">Ideias que viraram código.</h2>
+        <div class="filters" role="group" aria-label="Filtrar projetos" id="project-filters">
+          <button type="button" class="filter active" data-area="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="filter" data-area="web" aria-pressed="false">Web &amp; Backend</button>
+          <button type="button" class="filter" data-area="ia" aria-pressed="false">IA &amp; Dados</button>
+          <button type="button" class="filter" data-area="mobile" aria-pressed="false">Mobile</button>
+          <button type="button" class="filter" data-area="jogos" aria-pressed="false">Jogos</button>
+        </div>
         <div class="featured" id="featured-list"></div>
-        <h3 class="subtitle">Outros projetos</h3>
+        <h3 class="subtitle" id="outros-titulo">Outros projetos</h3>
         <div class="projects" id="project-list"></div>
         <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Todos os repositórios <span class="arrow" aria-hidden="true">↗</span></a>
       </section>
@@ -290,8 +297,8 @@
     </div>
   </dialog>
 
-  <script src="menu.js?v=2026-12-01b"></script>
-  <script src="dados.js?v=2026-12-01b"></script>
-  <script src="script.js?v=2026-12-01b"></script>
+  <script src="menu.js?v=2026-12-01c"></script>
+  <script src="dados.js?v=2026-12-01c"></script>
+  <script src="script.js?v=2026-12-01c"></script>
 </body>
 </html>

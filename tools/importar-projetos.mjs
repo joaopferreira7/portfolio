@@ -24,7 +24,7 @@ const TOPICO = "portfolio";
 const PYTHON = process.platform === "win32" ? "python" : "python3";
 const ABRE = "  // <importados> escrito por tools/importar-projetos.mjs; os textos podem ser editados à mão\n";
 const FECHA = "  // </importados>\n";
-const CAMPOS = ["name", "kind", "desc", "tags", "featured", "problem", "did", "result", "highlights"];
+const CAMPOS = ["name", "kind", "area", "desc", "tags", "featured", "problem", "did", "result", "highlights"];
 const CORES = [
   "linear-gradient(135deg,#2ab3a3,#0d5c54)",
   "linear-gradient(135deg,#3d7bd9,#16386b)",

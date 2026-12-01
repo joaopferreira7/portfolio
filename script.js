@@ -20,6 +20,7 @@ const toolsMain = [
   { cat: "linguagens", name: "C#", role: "Aplicações .NET e mecânicas de jogos em Unity.", img: icon("csharp") },
   { cat: "linguagens", name: "JavaScript", role: "Interfaces web, interatividade e integração com APIs.", img: icon("javascript") },
   { cat: "linguagens", name: "HTML & CSS", role: "Estrutura semântica e interfaces que se adaptam a qualquer tela.", img: icon("html5") },
+  { cat: "frameworks", name: "Spring Boot", role: "Ecossistema Java para serviços e APIs, no dia a dia.", img: icon("spring") },
   { cat: "frameworks", name: "Flask", role: "APIs REST e aplicações completas, como o FinTrack e o Meu Bolso.", img: icon("flask") },
   { cat: "frameworks", name: "Flutter", role: "Aplicativos multiplataforma com Dart, em equipe.", img: icon("flutter") },
   { cat: "frameworks", name: "Unity", role: "Jogos 2D, física e experiências em realidade virtual.", img: icon("unity") },
@@ -72,7 +73,7 @@ const numero = (i) => String(i + 1).padStart(2, "0");
 document.getElementById("featured-list").innerHTML = featured
   .map(
     (p, i) => `
-    <article class="feat reveal">
+    <article class="feat reveal${i === 0 ? " primeiro" : ""}" data-area="${p.area || ""}">
       ${capaDestaque(p)}
       <div class="feat-body">
         <span class="feat-kind">${p.kind}</span>
@@ -92,7 +93,7 @@ document.getElementById("featured-list").innerHTML = featured
 document.getElementById("project-list").innerHTML = projects
   .map(
     (p) => `
-    <a class="project" href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}>
+    <a class="project" data-area="${p.area || ""}" href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}>
       ${thumb(p, "project-thumb")}
       <div class="project-body">
         <h3>${p.name}</h3>
@@ -103,6 +104,26 @@ document.getElementById("project-list").innerHTML = projects
     </a>`
   )
   .join("");
+
+// Filtro de projetos por área: vale para os destaques e para a lista.
+// O primeiro destaque visível ocupa a linha inteira; "Outros projetos" some quando fica vazio.
+document.getElementById("project-filters").addEventListener("click", (e) => {
+  const btn = e.target.closest(".filter");
+  if (!btn) return;
+  document.querySelectorAll("#project-filters .filter").forEach((b) => {
+    b.classList.toggle("active", b === btn);
+    b.setAttribute("aria-pressed", b === btn);
+  });
+  const area = btn.dataset.area;
+  const cartoes = [...document.querySelectorAll(".feat, .project")];
+  cartoes.forEach((c) => (c.hidden = area !== "todos" && c.dataset.area !== area));
+  const destaques = [...document.querySelectorAll(".feat")];
+  destaques.forEach((f) => f.classList.remove("primeiro"));
+  destaques.find((f) => !f.hidden)?.classList.add("primeiro");
+  const semOutros = projects.length === 0 || [...document.querySelectorAll(".project")].every((p) => p.hidden);
+  document.getElementById("outros-titulo").hidden = semOutros;
+  animarTroca(cartoes.filter((c) => !c.hidden));
+});
 
 document.getElementById("tool-main").innerHTML = toolsMain
   .map(
