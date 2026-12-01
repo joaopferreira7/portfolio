@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const URL_SITE = "https://joaopferreira.vercel.app";
-export const VERSAO = "2026-12-01a";
+export const VERSAO = "2026-12-01b";
 const AVISO = "<!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->";
 
 /** Lê dados.js exatamente como o navegador (sem módulos). */
