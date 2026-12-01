@@ -165,12 +165,12 @@ a.inline:hover { text-decoration: underline; }
 @property --f { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes flutua { 0%, 100% { --f: 0px; } 50% { --f: -14px; } }
 @keyframes arte-entra { from { opacity: 0; scale: 1.06; filter: blur(8px); } to { opacity: 1; scale: 1; filter: none; } }
-.hero-text, .hero-rodape, .hero-marca { position: relative; z-index: 1; }
-/* Em telas médias a escultura chega perto do texto: um degradê do fundo garante a leitura */
-@media (min-width: 961px) and (max-width: 1280px) {
-  .hero::before { content: ""; position: absolute; inset: 72px 40% 0 calc(-1 * var(--pad)); background: linear-gradient(90deg, var(--bg) 55%, transparent); z-index: 0; pointer-events: none; }
+.hero-text, .hero-rodape, .hero-marca { position: relative; z-index: 2; }
+.hero-text { max-width: 600px; }
+/* A escultura pode chegar perto do texto: um degradê do fundo, entre ela e o texto, garante a leitura */
+@media (min-width: 961px) {
+  .hero::before { content: ""; position: absolute; inset: 72px 42% 0 calc(-1 * var(--pad)); background: linear-gradient(90deg, var(--bg) 60%, rgba(14, 14, 14, 0)); z-index: 1; pointer-events: none; }
 }
-.hero-text { max-width: 640px; }
 .hero-marca { position: absolute; top: 108px; right: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
 .hero-status {
   display: inline-flex; align-items: center; gap: 10px;
