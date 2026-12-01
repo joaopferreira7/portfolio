@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const URL_SITE = "https://joaopferreira.vercel.app";
-export const VERSAO = "2026-12-01c";
+export const VERSAO = "2026-12-01e";
 const AVISO = "<!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->";
 
 /** Lê dados.js exatamente como o navegador (sem módulos). */
@@ -34,12 +34,10 @@ export function descricaoCurta(p, limite = 155) {
 
 /** Mesmo menu da página inicial; o último item é o botão "Vamos conversar". */
 const ITENS_MENU = [
-  ["inicio", "Início"],
-  ["projetos", "Projetos"],
-  ["sobre", "Sobre"],
   ["experiencia", "Experiência"],
+  ["fintrack", "Como eu construo"],
+  ["projetos", "Projetos"],
   ["formacao", "Formação"],
-  ["certificados", "Certificados"],
   ["contato", "Vamos conversar"],
 ];
 const classeMenu = (id) => (id === "projetos" ? ' class="active"' : id === "contato" ? ' class="nav-cta"' : "");
@@ -159,7 +157,7 @@ ${AVISO}
   <link rel="icon" href="https://github.com/joaopferreira7.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css?v=${VERSAO}" />
 </head>
 <body>

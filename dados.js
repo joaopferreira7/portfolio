@@ -188,6 +188,7 @@ const projectsData = [
     name: "Conta Até Cem",
     kind: "Jogo 2D · projeto pessoal · em desenvolvimento",
     desc: "Jogo 2D de suspense em Unity: 100 devedores de um banco digital disputam brincadeiras infantis brasileiras, e quem falha é eliminado.",
+    resumo: "Jogo 2D de suspense em Unity: 100 devedores disputam brincadeiras infantis brasileiras, e quem falha é eliminado.",
     highlights: [
       "Cinco das seis provas já jogáveis: batatinha frita, dança das cadeiras, cabo de guerra, bolinhas de gude e pega-varetas",
       "Abertura narrativa e dormitório entre as provas",
@@ -213,6 +214,7 @@ const projectsData = [
     name: "Feedback Radar",
     kind: "IA generativa · projeto acadêmico",
     desc: "Classifica avaliações de clientes com IA generativa e gera um painel e uma lista de prioridades de melhoria para pequenos negócios.",
+    resumo: "Classifica avaliações de clientes com IA generativa e gera um painel de prioridades para pequenos negócios.",
     highlights: [
       "A partir de um CSV, o modelo classifica sentimento, temas e intensidade de cada avaliação",
       "O impacto de cada tema é calculado pelo código, não pelo modelo",
@@ -264,6 +266,7 @@ const projectsData = [
     name: "ChronoMundi",
     kind: "Realidade virtual · equipe",
     desc: "Museu virtual em VR feito na Unity. Fiz os personagens acompanhantes, o sistema de artefatos por sala e o suporte a VR no Android/Cardboard.",
+    resumo: "Museu virtual em VR na Unity. Fiz os personagens acompanhantes, os artefatos por sala e o suporte ao Cardboard.",
     problem: "Ver um artefato de perto, no ambiente da época, ensina mais do que ler sobre ele. A partir de um hub central, o jogador atravessa portais para a Pré-História, a Idade Média e o Futuro e examina artefatos com painel de informações e narração.",
     did: "Fiz os personagens acompanhantes (um guia por era: Uruk, Sir Aldric e ARIA), o sistema de artefatos por sala, que libera a saída quando todos são explorados, e o suporte a VR no Android/Cardboard. Também fiz a auditoria completa do repositório.",
     result: "Três eras completas para explorar, rodando em VR e também no computador com teclado e mouse.",

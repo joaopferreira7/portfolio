@@ -71,7 +71,7 @@ def gerar_miniatura(origem: Path, destino: Path):
 
 def compor_fundo(origem_im):
     """Capa em pé (tela de celular): inteira e centralizada sobre o fundo escuro, sem cortar nem ampliar demais."""
-    fundo = Image.new("RGB", (OG_W, OG_H), "#151312")
+    fundo = Image.new("RGB", (OG_W, OG_H), "#e8e6e0")
     altura = OG_H - OG_FAIXA - 40
     im = origem_im.resize((round(origem_im.width * altura / origem_im.height), altura), Image.LANCZOS)
     fundo.paste(im, ((OG_W - im.width) // 2, 20))
@@ -89,10 +89,10 @@ def gerar_og(projeto, origem: Path, destino: Path):
         y = round((im.height - OG_H) * posicao_vertical(projeto))
         im = im.crop((x, y, x + OG_W, y + OG_H))
     desenho = ImageDraw.Draw(im)
-    desenho.rectangle([0, OG_H - OG_FAIXA, OG_W, OG_H], fill="#0e0e0e")
-    desenho.rectangle([0, OG_H - OG_FAIXA, 12, OG_H], fill="#b9ed36")
-    desenho.text((48, OG_H - OG_FAIXA + 14), projeto["name"], font=fonte(56), fill="#ffffff")
-    desenho.text((50, OG_H - 34), "joaopferreira.vercel.app", font=fonte(22), fill="#8f9093")
+    desenho.rectangle([0, OG_H - OG_FAIXA, OG_W, OG_H], fill="#f1f0ec")
+    desenho.rectangle([0, OG_H - OG_FAIXA, 12, OG_H], fill="#c2410c")
+    desenho.text((48, OG_H - OG_FAIXA + 14), projeto["name"], font=fonte(56), fill="#1b1b1a")
+    desenho.text((50, OG_H - 34), "joaopferreira.vercel.app", font=fonte(22), fill="#5c5b57")
     destino.parent.mkdir(parents=True, exist_ok=True)
     im.save(destino, "JPEG", quality=82, optimize=True, progressive=True)
 

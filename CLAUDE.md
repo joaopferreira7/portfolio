@@ -13,16 +13,20 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 ## Stack e princípios
 
 - HTML, CSS e JavaScript puros. **Sem build, sem framework, sem npm no site.** Abrir o `index.html` num servidor estático tem de bastar.
-- Um único tema escuro definido em variáveis no topo do `style.css` (`--bg` `#0e0e0e`, igual ao fundo da escultura do topo; `--surface`, `--line`; um **único** acento verde-limão `--accent` `#b9ed36`, com texto escuro por cima). Fontes: Manrope (texto e títulos, títulos em peso 500) e IBM Plex Mono para rótulos, datas, horas e tags (Google Fonts).
-- Visual de 12/2026, trazido do protótipo que o João fez na Lovable: menu no topo com a marca "jp." e o botão "Vamos conversar"; topo em tela cheia (`.hero`) com a escultura 3D `img/hero/escultura.webp` (decorativa, `alt=""`) atrás do nome; faixa "Ferramentas do meu dia a dia" (`.faixa` + `.marquee`); cada seção abre com rótulo numerado em mono (`.kicker`, "01 / Projetos selecionados") e título-frase grande (`.title`). Seções separadas por linhas, sem glifos/emoji no lugar de ícones.
-- Movimento é parte do design, concentrado: entrada do topo, escultura que flutua e acompanha o mouse de leve, destaques e contadores dos certificados entrando ao rolar (`.reveal`, só neles) e a transição da capa para a página do projeto. Tudo precisa respeitar `prefers-reduced-motion`. Alvos clicáveis não se deslocam no hover; animação contínua tem de poder ser pausada (botão "Pausar animações").
+- Um único tema claro, "manual da Braun" (vibe do `BRIEF.md`: sério, preciso, confiável), definido em variáveis no topo do `style.css`: papel `--bg` `#f1f0ec`, `--surface`, tinta `--text` `#1b1b1a`, `--soft` (5,9:1 sobre o fundo) e um **único** acento laranja `--accent` `#c2410c` (4,5:1 sobre `--bg`, 5,2:1 com texto branco por cima; como texto, só sobre `--bg`). Blocos de código em tinta escura (`--ink`). Fontes: Inter Tight (texto e títulos, títulos em peso 600) e JetBrains Mono para rótulos (`.rotulo`), datas, tags e código (Google Fonts).
+- Redesign de 12/2026 com a skill Sites Incríveis; o plano está no `BRIEF.md`. A página conta uma história em seis cenas, e a frase que ela precisa provar é "ele constrói back-end sólido e já trabalha com Java em produção". Topo só com tipografia e uma ficha técnica (`.ficha`). Sem escultura, sem faixa de ferramentas correndo e sem rótulos numerados ("01 / …"). Seções separadas por linhas, sem glifos/emoji no lugar de ícones.
+- **O pico** é a cena `#fintrack` ("Como eu construo"): uma requisição real do FinTrack (`POST /api/v1/gastos`) passando por 7 etapas, com o código copiado do repositório público. O rótulo é **Python · Flask**; nunca escreva "Java" nessa cena. Se o código do FinTrack mudar, confira os trechos.
+- Movimento concentrado: entrada única do topo, o texto da Yank entrando linha a linha e os contadores dos certificados (`.reveal`, posta pelo `script.js`, nunca no HTML), a engrenagem do `#fintrack` (a cena fica presa e a rolagem acende cada etapa; o script põe a classe `.engrenagem`) e a transição da capa para a página do projeto. Sem JavaScript ou com `prefers-reduced-motion`, a engrenagem é um diagrama estático com as 7 etapas. Não há animação contínua (um teste garante); se algum dia houver, ela precisa de um botão de pausa. Alvos clicáveis não se deslocam no hover.
+- A skill Sites Incríveis tem licença que proíbe publicar os arquivos dela em repositório público: o motor dela **não** entra neste repositório. Tudo é escrito no `script.js`/`style.css` do próprio site.
 - Conteúdo é **dado**, não HTML: projetos, formação e certificados ficam em `dados.js` e são renderizados por `script.js` / `projeto.html`.
 
 ## Estrutura
 
 | Arquivo | Papel |
 |---|---|
-| `index.html` | Página única, nesta ordem: Início, Projetos (filtro por `area` do `dados.js`), Sobre ("Além do código"), Experiência (timeline), Formação (trajetória recolhida), Certificados (4 à vista + "Ver todos"), Ferramentas (Stack com categoria, descrição e filtro, dados em `toolsMain` no `script.js`), Contato. Alvos de toque com pelo menos 40 px. O menu recolhe abaixo de 961 px |
+| `index.html` | Página única em seis cenas, nesta ordem: Início (`#inicio`, nome e ficha técnica), Experiência (`#experiencia`: o estágio na Yank em destaque, a linha de ferramentas `#stack` com dados em `stack` no `script.js`, e as outras experiências em lista curta), Como eu construo (`#fintrack`, o pico), Projetos (`#projetos`: grade compacta com filtro por `area` do `dados.js`; no celular, linhas com miniatura), Formação (`#formacao`, com a trajetória recolhida e os certificados em `#certificados`, 4 à vista + "Ver todos") e Contato. Menu com 5 itens. Alvos de toque com pelo menos 40 px. O menu recolhe abaixo de 961 px |
+| `BRIEF.md` | O plano do redesign de 12/2026 (entrevista, cenas, pico, paleta). Referência para mudanças de design. **Não vai para o site** (`.vercelignore`) |
+| `.vercelignore` | O que fica fora do deploy (hoje, o `BRIEF.md`) |
 | `projetos/<id>.html` | **Gerados** por `tools/gerar-paginas.mjs` a partir do `dados.js`: página de cada projeto com título, descrição, canonical e Open Graph próprios (vídeo, problema/o que fiz/resultado, "como foi feito", galeria). Nunca edite à mão |
 | `projeto.html` | Endereço antigo (`projeto.html?id=<id>`): redireciona para `projetos/<id>.html` (no ar, o `vercel.json` faz um 308 antes). Mostra "Projeto não encontrado" se o id não existir |
 | `menu.js` | Menu recolhível do celular (botão "Menu" abaixo de 641 px). Carregado em todas as páginas |
@@ -33,12 +37,12 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 | `tests/` | Testes automáticos (Playwright + axe-core). Não fazem parte do site |
 | `img/og/<id>.jpg` | **Gerados**: prévias 1200×630 de cada projeto com capa |
 | `dados.js` | **Fonte de verdade do conteúdo**: `projectsData`, `education`, `languages`, `otherCourses`, `journey`, `certificates`. Comentário no topo explica cada campo |
-| `script.js` | Renderiza projetos, ferramentas (`toolsMain`/`toolsExtra`, ícones do devicon via jsDelivr), formação, trajetória, certificados (filtros + lightbox), formulário de contato e animações |
+| `script.js` | Renderiza a grade de projetos, a linha de ferramentas (`stack`, ícones do devicon via jsDelivr), formação, trajetória, certificados (filtros + lightbox), formulário de contato, as entradas ao rolar e a engrenagem do `#fintrack` |
 | `style.css` | Todo o CSS. Seções no fim: página de projeto, formação, certificados |
 | `img/projetos/<id>/` | Capturas em WebP e vídeos MP4 de cada projeto |
 | `img/certificados/` | `<nome>.webp` (ampliado) + `<nome>-thumb.webp` (miniatura) |
 | `cv-joao-pedro-ferreira.pdf` | Currículo do botão "Baixar CV". Trocar mantendo o nome |
-| `og.png` | Prévia de compartilhamento 1200×630 |
+| `og.png` | Prévia de compartilhamento 1200×630, só tipografia na paleta clara |
 | `vercel.json` | `cleanUrls`, cache de 1 h para CSS/JS e redirect 308 de `/projeto?id=X` para `/projetos/X`. A lista de ids desse redirect é **reescrita** por `tools/gerar-paginas.mjs` (só ids com página; os outros caem no "Projeto não encontrado" do `projeto.html`) |
 
 ## Regras que não podem ser quebradas
@@ -65,7 +69,7 @@ Jogos sem site precisam das capturas na pasta `.portfolio/`. Nunca publique foto
 
 ### À mão
 
-- **Projeto:** novo objeto em `projectsData` (`dados.js`). `featured: true` → aparece em destaque na página inicial, com imagem grande e o `resumo` (uma ou duas linhas); problema → o que fiz → resultado ficam na página do projeto. Com `gallery` ou `video` ganha página própria; sem eles o card abre o GitHub (`repo`).
+- **Projeto:** novo objeto em `projectsData` (`dados.js`). `featured: true` → vem primeiro na grade da página inicial. O cartão mostra o `resumo` (até 130 caracteres, um teste confere; sem ele, a `desc`); problema → o que fiz → resultado ficam na página do projeto. Com `gallery` ou `video` ganha página própria; sem eles o card abre o GitHub (`repo`).
 - **Depois de mexer em `dados.js` ou em imagens de projeto, rode os geradores** e commite o que eles produzirem:
   ```bash
   python3 tools/gerar-imagens.py   # miniaturas -thumb.webp e prévias img/og/<id>.jpg

@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>João Pedro Ferreira — Desenvolvedor de Software</title>
-  <meta name="description" content="João Pedro Ferreira — desenvolvedor de software, estagiário de desenvolvimento Java na Yank Solutions e estudante de Ciência da Computação na UNISAGRADO (Bauru/SP). Back-end, APIs REST e jogos em Unity." />
+  <title>João Pedro Ferreira — Desenvolvedor Back-end</title>
+  <meta name="description" content="João Pedro Ferreira — desenvolvedor back-end, estagiário de desenvolvimento Java na Yank Solutions e estudante de Ciência da Computação na UNISAGRADO (Bauru/SP). APIs REST em camadas, com testes e segurança." />
   <link rel="canonical" href="https://joaopferreira.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joaopferreira.vercel.app/" />
-  <meta property="og:title" content="João Pedro Ferreira — Desenvolvedor de Software" />
-  <meta property="og:description" content="Estagiário de desenvolvimento Java na Yank Solutions. Back-end com Python e Java, APIs REST e jogos em Unity." />
+  <meta property="og:title" content="João Pedro Ferreira — Desenvolvedor Back-end" />
+  <meta property="og:description" content="Estagiário de desenvolvimento Java na Yank Solutions. APIs REST em camadas, com testes e segurança." />
   <meta property="og:image" content="https://joaopferreira.vercel.app/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#0e0e0e" />
+  <meta name="theme-color" content="#f1f0ec" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,41 +36,33 @@
   <link rel="icon" href="https://github.com/joaopferreira7.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="img/hero/escultura.webp" imagesrcset="img/hero/escultura-800.webp 800w, img/hero/escultura.webp 1600w" imagesizes="(max-width: 960px) 100vw, 1244px" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=2026-12-01c" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2026-12-01e" />
 </head>
 <body>
   <nav class="nav" aria-label="Principal">
     <a class="nav-brand" href="#inicio">jp<span class="ponto">.</span><span class="sr">João Pedro Ferreira</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="#inicio" class="active">Início</a>
-      <a href="#projetos">Projetos</a>
-      <a href="#sobre">Sobre</a>
       <a href="#experiencia">Experiência</a>
+      <a href="#fintrack">Como eu construo</a>
+      <a href="#projetos">Projetos</a>
       <a href="#formacao">Formação</a>
-      <a href="#certificados">Certificados</a>
       <a href="#contato" class="nav-cta">Vamos conversar</a>
     </div>
   </nav>
 
   <div class="layout">
     <main>
-      <!-- Topo -->
+      <!-- Cena 1: quem é -->
       <section id="inicio" class="hero">
-        <img class="hero-art" src="img/hero/escultura.webp" srcset="img/hero/escultura-800.webp 800w, img/hero/escultura.webp 1600w" sizes="(max-width: 960px) 100vw, 1244px" alt="" width="1600" height="900" fetchpriority="high" />
-        <p class="hero-marca" aria-hidden="true">Portfólio</p>
         <div class="hero-text">
-          <p class="hero-status intro" style="--d:0"><span class="dot" aria-hidden="true"></span>Aberto a novas oportunidades</p>
-          <h1 class="hero-name"><span class="ln"><span style="--d:1">João Pedro</span></span> <span class="ln"><span style="--d:2">Ferreira<span class="ponto">.</span></span></span></h1>
-          <p class="hero-role intro" style="--d:3">Desenvolvedor de software</p>
-          <p class="lead intro" style="--d:3">Entre a lógica e a criatividade.<br />Transformo problemas reais em software que faz a diferença.</p>
-          <p class="hero-fato intro" style="--d:4">Estagiário de desenvolvimento Java na <strong>Yank Solutions</strong> e estudante de Ciência da Computação na <strong>UNISAGRADO</strong>.</p>
-
+          <p class="rotulo intro" style="--d:0">Aberto a novas oportunidades</p>
+          <h1 class="hero-name intro" style="--d:1">João Pedro Ferreira<span class="ponto">.</span></h1>
+          <p class="hero-role intro" style="--d:2">Desenvolvedor back-end</p>
+          <p class="lead intro" style="--d:3">Construo APIs em camadas, com testes e segurança. No estágio na Yank Solutions, mantenho automações em Java rodando em produção.</p>
           <div class="cta intro" style="--d:4">
-            <a class="btn" href="#projetos">Explorar projetos <span class="arrow" aria-hidden="true">↗</span></a>
-            <a class="btn-outline" href="#contato">Entrar em contato <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#projetos">Ver projetos</a>
             <a class="btn-outline" href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Baixar CV (PDF)</a>
           </div>
           <div class="social intro" style="--d:5">
@@ -89,27 +81,188 @@
           </div>
         </div>
 
-        <div class="hero-rodape">
-          <p class="hero-local"><span class="ponto-local" aria-hidden="true"></span>Bauru, SP — Brasil</p>
-          <p class="hero-lema" aria-hidden="true">Lógica × criatividade<br />Diferentes formas. Novas possibilidades.</p>
-          <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">Pausar animações</button>
-        </div>
+        <dl class="ficha intro" style="--d:3">
+          <div><dt>Função</dt><dd>Estagiário em Desenvolvimento Java</dd></div>
+          <div><dt>Empresa</dt><dd>Yank Solutions · desde 11/2025</dd></div>
+          <div><dt>Formação</dt><dd>Ciência da Computação · UNISAGRADO · previsão de conclusão: 12/2027</dd></div>
+          <div><dt>Stack</dt><dd>Java · Spring Boot · Python · Flask · SQL</dd></div>
+          <div><dt>Local</dt><dd>Bauru, SP</dd></div>
+        </dl>
       </section>
 
-      <div class="faixa" aria-hidden="true">
-        <p class="faixa-rotulo">Ferramentas do meu dia a dia</p>
-        <div class="marquee">
-          <div class="marquee-track">
-            <span>Java</span><span>Spring Boot</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
-            <span>Java</span><span>Spring Boot</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+      <!-- Cena 2: Java em produção -->
+      <section id="experiencia" class="section">
+        <h2 class="title">Java em produção, no dia a dia.</h2>
+        <article class="yank">
+          <div class="yank-meta">
+            <p class="rotulo acento">11/2025 — atual</p>
+            <h3>Estagiário em Desenvolvimento Java</h3>
+            <p class="tl-org">Yank Solutions · Bauru/SP (presencial)</p>
+          </div>
+          <div class="yank-texto">
+            <p class="linha">Faço parte do time de Sustentação, responsável por manter funcionando as automações (RPA) que a empresa entrega aos clientes.</p>
+            <p class="linha">No dia a dia, acompanho a execução dos robôs em produção e investigo falhas.</p>
+            <p class="linha">Ajusto as automações quando os sistemas ou as regras dos clientes mudam e garanto que os processos automatizados continuem rodando sem interrupção.</p>
+            <div class="tags"><span class="tag">Java</span><span class="tag">RPA</span><span class="tag">Sustentação</span><span class="tag">Monitoramento em produção</span></div>
+          </div>
+        </article>
+
+        <h3 class="subtitle">Ferramentas</h3>
+        <div class="tools-small" id="stack"></div>
+
+        <h3 class="subtitle">Outras experiências</h3>
+        <ul class="outras-exp">
+          <li>
+            <span class="rotulo">2026</span>
+            <div>
+              <h4>Design de interface — Vitrine Bauru</h4>
+              <p class="tl-org">UNISAGRADO · projeto de extensão com a SEDECON de Bauru</p>
+              <p>Marketplace para pequenos empreendedores da cidade. Fiquei com o design da interface e a identidade visual.</p>
+            </div>
+          </li>
+          <li>
+            <span class="rotulo">01/2025 — 07/2025</span>
+            <div>
+              <h4>Desenvolvedor — Fábrica de Software</h4>
+              <p class="tl-org">UNISAGRADO · projeto de extensão (109 horas)</p>
+              <p>Websites, aplicativos e jogos em equipe. Dessa fase saiu a <a class="inline" href="projetos/jornada-do-bem.html">Jornada do Bem</a>, publicada na Play Store.</p>
+            </div>
+          </li>
+          <li>
+            <span class="rotulo">08/2024 — 12/2024</span>
+            <div>
+              <h4>Desenvolvedor — sistema de avaliação do suporte financeiro</h4>
+              <p class="tl-org">UNISAGRADO</p>
+              <p>Coleta e análise de feedbacks de atendimento, com SQL Server e dashboard interativo.</p>
+            </div>
+          </li>
+          <li>
+            <span class="rotulo">03/2024 — 07/2024</span>
+            <div>
+              <h4>Líder de equipe — jogo educativo “Reciclei!”</h4>
+              <p class="tl-org">UNISAGRADO</p>
+              <p>Jogo em Unity sobre reciclagem para crianças: <strong>3º lugar</strong> e <strong>publicado na Revista Científica InterAção</strong>.</p>
+              <p class="tl-links"><a href="https://www.linkedin.com/feed/update/urn:li:activity:7214701438134857729/" target="_blank" rel="noopener">Ver gameplay no LinkedIn ↗</a></p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Cena 3 (pico): o FinTrack por dentro. Sem JavaScript ou com movimento reduzido, é um diagrama estático. -->
+      <section id="fintrack" class="section fintrack" aria-labelledby="fintrack-titulo">
+        <header class="ft-cabeca">
+          <p class="rotulo acento">FinTrack · Python · Flask</p>
+          <h2 class="title" id="fintrack-titulo">Uma requisição, sete etapas.</h2>
+          <p class="sec-lead">Por dentro do FinTrack, minha API de finanças pessoais: o caminho real de um gasto novo, do app até o banco, com o código de cada etapa.</p>
+        </header>
+        <div class="ft-trilho">
+          <div class="ft-palco">
+            <span class="ft-pacote" aria-hidden="true"></span>
+            <ol class="ft-etapas">
+              <li class="etapa">
+                <details name="etapa" open>
+                  <summary><span class="etapa-num" aria-hidden="true">1</span><h3>Requisição</h3></summary>
+                  <div class="etapa-det">
+                  <p>O app manda o gasto novo, em JSON, para a API.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+POST /api/v1/gastos/
+{ descricao, valor, data?, categoria_id }</code></pre>
+                </div>
+                </details>
+              </li>
+              <li class="etapa">
+                <details name="etapa">
+                  <summary><span class="etapa-num" aria-hidden="true">2</span><h3>Autenticação</h3></summary>
+                  <div class="etapa-det">
+                  <p>Sem um token JWT válido, a requisição não passa daqui.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+@gastos_bp.route("/", methods=["POST"])
+<strong>@jwt_required()</strong></code></pre>
+                </div>
+                </details>
+              </li>
+              <li class="etapa">
+                <details name="etapa">
+                  <summary><span class="etapa-num" aria-hidden="true">3</span><h3>Limite de uso</h3></summary>
+                  <div class="etapa-det">
+                  <p>Mais de 60 cadastros por minuto vindos do mesmo endereço são barrados.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+<strong>@limiter.limit("60 per minute")</strong>
+
+<span class="com"># app/extensions.py</span>
+limiter = Limiter(key_func=get_remote_address)</code></pre>
+                </div>
+                </details>
+              </li>
+              <li class="etapa">
+                <details name="etapa">
+                  <summary><span class="etapa-num" aria-hidden="true">4</span><h3>Validação</h3></summary>
+                  <div class="etapa-det">
+                  <p>O schema do Marshmallow confere descrição, valor, data e categoria antes de qualquer regra de negócio.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+<strong>@validate_body(GastoCreateSchema())</strong>
+def criar(dados: dict):
+
+<span class="com"># app/schemas/gasto.py</span>
+valor = campo_valor(required=True)</code></pre>
+                </div>
+                </details>
+              </li>
+              <li class="etapa">
+                <details name="etapa">
+                  <summary><span class="etapa-num" aria-hidden="true">5</span><h3>Regra de negócio</h3></summary>
+                  <div class="etapa-det">
+                  <p>O GastoService confere se a categoria é do usuário e monta o gasto, com o valor em Decimal.</p>
+<pre><code><span class="com"># app/services/gasto_service.py</span>
+<strong>self._validar_categoria_pertence_ao_usuario(</strong>
+    dados["categoria_id"], usuario_id)
+gasto = Gasto(
+    usuario_id = usuario_id,
+    valor = Decimal(str(dados["valor"])),
+    …
+)</code></pre>
+                </div>
+                </details>
+              </li>
+              <li class="etapa">
+                <details name="etapa">
+                  <summary><span class="etapa-num" aria-hidden="true">6</span><h3>Repositório</h3></summary>
+                  <div class="etapa-det">
+                  <p>Toda consulta filtra pelo usuário: os dados de uma pessoa nunca aparecem para outra.</p>
+<pre><code><span class="com"># app/repositories/base.py</span>
+def get_by_id(self, id, usuario_id):
+    return self._model.query.filter_by(
+        <strong>id=id, usuario_id=usuario_id</strong>
+    ).first()</code></pre>
+                </div>
+                </details>
+              </li>
+              <li class="etapa">
+                <details name="etapa">
+                  <summary><span class="etapa-num" aria-hidden="true">7</span><h3>Banco e resposta</h3></summary>
+                  <div class="etapa-det">
+                  <p>O SQLAlchemy grava no PostgreSQL (SQLite em desenvolvimento e testes) e a API responde 201 Created.</p>
+<pre><code><span class="com"># app/services/gasto_service.py</span>
+db.session.add(gasto)
+db.session.commit()
+
+<span class="com"># app/api/v1/gastos.py</span>
+return jsonify(…), <strong>201</strong></code></pre>
+                </div>
+                </details>
+              </li>
+            </ol>
           </div>
         </div>
-      </div>
+        <p class="ft-links">
+          <a class="btn-outline small" href="projetos/fintrack.html">Ver o projeto</a>
+          <a class="btn-outline small" href="https://github.com/joaopferreira7/FinTrack" target="_blank" rel="noopener">Código no GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+        </p>
+      </section>
 
-      <!-- Projetos -->
+      <!-- Cena 4: os outros projetos -->
       <section id="projetos" class="section">
-        <p class="kicker"><span>01 /</span> Projetos selecionados</p>
-        <h2 class="title">Ideias que viraram código.</h2>
+        <h2 class="title">O que mais eu construí.</h2>
         <div class="filters" role="group" aria-label="Filtrar projetos" id="project-filters">
           <button type="button" class="filter active" data-area="todos" aria-pressed="true">Todos</button>
           <button type="button" class="filter" data-area="web" aria-pressed="false">Web &amp; Backend</button>
@@ -117,89 +270,12 @@
           <button type="button" class="filter" data-area="mobile" aria-pressed="false">Mobile</button>
           <button type="button" class="filter" data-area="jogos" aria-pressed="false">Jogos</button>
         </div>
-        <div class="featured" id="featured-list"></div>
-        <h3 class="subtitle" id="outros-titulo">Outros projetos</h3>
-        <div class="projects" id="project-list"></div>
+        <div class="cards" id="project-grid"></div>
         <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Todos os repositórios <span class="arrow" aria-hidden="true">↗</span></a>
       </section>
 
-      <!-- Sobre -->
-      <section id="sobre" class="section sobre">
-        <p class="kicker"><span>02 /</span> Além do código</p>
-        <h2 class="title">Curiosidade como ponto de partida.</h2>
-        <div class="sobre-texto">
-          <p>Sou João Pedro, estudante de <strong>Ciência da Computação na UNISAGRADO</strong> e estagiário de desenvolvimento Java na <strong>Yank Solutions</strong>. Aprendo construindo: de APIs e aplicações web a visão computacional e jogos.</p>
-          <a class="link-seta" href="#experiencia">Conheça minha trajetória <span class="arrow" aria-hidden="true">↓</span></a>
-        </div>
-        <div class="focos">
-          <article class="foco">
-            <h3>Software de ponta a ponta</h3>
-            <p>Back-ends, APIs e interfaces que conectam regras de negócio a uma experiência clara.</p>
-          </article>
-          <article class="foco">
-            <h3>Tecnologia aplicada</h3>
-            <p>Visão computacional e IA para explorar problemas reais, com projetos acadêmicos em equipe.</p>
-          </article>
-          <article class="foco">
-            <h3>Criatividade em movimento</h3>
-            <p>Jogos em Unity e experiências interativas que aproximam lógica, narrativa e design.</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- Experiência -->
-      <section id="experiencia" class="section">
-        <p class="kicker"><span>03 /</span> Experiência</p>
-        <h2 class="title">Cada experiência, uma nova perspectiva.</h2>
-        <div class="timeline">
-          <article class="tl-item tl-main">
-            <div>
-              <h3>Estagiário em Desenvolvimento Java</h3>
-              <p class="tl-org">Yank Solutions · Bauru/SP (presencial)</p>
-              <p>Faço parte do time de Sustentação, responsável por manter funcionando as automações (RPA) que a empresa entrega aos clientes. No dia a dia, acompanho a execução dos robôs em produção, investigo falhas, faço ajustes nas automações quando os sistemas ou as regras dos clientes mudam e garanto que os processos automatizados continuem rodando sem interrupção.</p>
-              <div class="tags"><span class="tag">Java</span><span class="tag">RPA</span><span class="tag">Sustentação</span><span class="tag">Monitoramento em produção</span></div>
-            </div>
-            <span class="tl-date">11/2025 — atual</span>
-          </article>
-          <article class="tl-item">
-            <div>
-              <h3>Design de interface — Vitrine Bauru</h3>
-              <p class="tl-org">UNISAGRADO · projeto de extensão com a SEDECON de Bauru</p>
-              <p>Marketplace para pequenos empreendedores da cidade. Fiquei com o design da interface e a identidade visual.</p>
-            </div>
-            <span class="tl-date">2026</span>
-          </article>
-          <article class="tl-item">
-            <div>
-              <h3>Desenvolvedor — Fábrica de Software</h3>
-              <p class="tl-org">UNISAGRADO · projeto de extensão (109 horas)</p>
-              <p>Websites, aplicativos e jogos em equipe. Dessa fase saiu a <a class="inline" href="projetos/jornada-do-bem.html">Jornada do Bem</a>, publicada na Play Store.</p>
-            </div>
-            <span class="tl-date">01/2025 — 07/2025</span>
-          </article>
-          <article class="tl-item">
-            <div>
-              <h3>Desenvolvedor — sistema de avaliação do suporte financeiro</h3>
-              <p class="tl-org">UNISAGRADO</p>
-              <p>Coleta e análise de feedbacks de atendimento, com SQL Server e dashboard interativo.</p>
-            </div>
-            <span class="tl-date">08/2024 — 12/2024</span>
-          </article>
-          <article class="tl-item">
-            <div>
-              <h3>Líder de equipe — jogo educativo “Reciclei!”</h3>
-              <p class="tl-org">UNISAGRADO</p>
-              <p>Jogo em Unity sobre reciclagem para crianças: <strong>3º lugar</strong> e <strong>publicado na Revista Científica InterAção</strong>.</p>
-              <p class="tl-links"><a href="https://www.linkedin.com/feed/update/urn:li:activity:7214701438134857729/" target="_blank" rel="noopener">Ver gameplay no LinkedIn ↗</a></p>
-            </div>
-            <span class="tl-date">03/2024 — 07/2024</span>
-          </article>
-        </div>
-      </section>
-
-      <!-- Formação -->
+      <!-- Cena 5: formação e certificados -->
       <section id="formacao" class="section">
-        <p class="kicker"><span>04 /</span> Formação</p>
         <h2 class="title">Aprender construindo.</h2>
         <div class="edu" id="edu-list"></div>
         <div class="edu-extra">
@@ -216,44 +292,24 @@
           <summary>Trajetória ano a ano</summary>
           <ol class="journey" id="journey"></ol>
         </details>
-      </section>
 
-      <!-- Certificados -->
-      <section id="certificados" class="section">
-        <p class="kicker"><span>05 /</span> Certificados</p>
-        <h2 class="title">Formação complementar.</h2>
-        <div class="cert-stats" id="cert-stats"></div>
-        <div class="filters" role="group" aria-label="Filtrar certificados" id="cert-filters">
-          <button type="button" class="filter active" data-filter="todos" aria-pressed="true">Todos</button>
-          <button type="button" class="filter" data-filter="curso" aria-pressed="false">Cursos</button>
-          <button type="button" class="filter" data-filter="extensao" aria-pressed="false">Extensão</button>
-          <button type="button" class="filter" data-filter="evento" aria-pressed="false">Eventos e minicursos</button>
+        <div class="bloco-certs" id="certificados">
+          <h3 class="subtitle">Certificados</h3>
+          <div class="cert-stats" id="cert-stats"></div>
+          <div class="filters" role="group" aria-label="Filtrar certificados" id="cert-filters">
+            <button type="button" class="filter active" data-filter="todos" aria-pressed="true">Todos</button>
+            <button type="button" class="filter" data-filter="curso" aria-pressed="false">Cursos</button>
+            <button type="button" class="filter" data-filter="extensao" aria-pressed="false">Extensão</button>
+            <button type="button" class="filter" data-filter="evento" aria-pressed="false">Eventos e minicursos</button>
+          </div>
+          <div class="certs" id="cert-list"></div>
+          <div><button type="button" class="btn-outline small" id="cert-more" aria-expanded="false" aria-controls="cert-list"></button></div>
         </div>
-        <div class="certs" id="cert-list"></div>
-        <div><button type="button" class="btn-outline small" id="cert-more" aria-expanded="false" aria-controls="cert-list"></button></div>
       </section>
 
-      <!-- Ferramentas -->
-      <section id="ferramentas" class="section">
-        <p class="kicker"><span>06 /</span> Stack tecnológica</p>
-        <h2 class="title">A ferramenta certa. Para cada desafio.</h2>
-        <p class="sec-lead">Um repertório que cresce com a prática: linguagens, frameworks e ferramentas que fazem parte dos meus estudos e projetos.</p>
-        <div class="filters" role="group" aria-label="Filtrar ferramentas" id="stack-filters">
-          <button type="button" class="filter active" data-stack="todas" aria-pressed="true">Todas</button>
-          <button type="button" class="filter" data-stack="linguagens" aria-pressed="false">Linguagens</button>
-          <button type="button" class="filter" data-stack="frameworks" aria-pressed="false">Frameworks</button>
-          <button type="button" class="filter" data-stack="dados" aria-pressed="false">Dados</button>
-          <button type="button" class="filter" data-stack="ferramentas" aria-pressed="false">Ferramentas</button>
-        </div>
-        <div class="stack" id="tool-main"></div>
-        <h3 class="subtitle">Também já trabalhei com</h3>
-        <div class="tools-small" id="tool-extra"></div>
-      </section>
-
-      <!-- Contato -->
+      <!-- Cena 6: fechamento -->
       <section id="contato" class="section">
-        <p class="kicker"><span>07 /</span> Contato</p>
-        <h2 class="title">Toda boa conexão começa com um olá.</h2>
+        <h2 class="title">Vamos conversar.</h2>
         <div class="contato-grid">
           <div class="contato-info">
             <p>Tem uma oportunidade, um projeto ou uma ideia? Estou aberto a conversar sobre desenvolvimento de software e novos desafios.</p>
@@ -261,11 +317,12 @@
               <li><a href="mailto:jpf190617@gmail.com">jpf190617@gmail.com</a></li>
               <li><a href="https://www.linkedin.com/in/joaopedroferreira19" target="_blank" rel="noopener">LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></li>
               <li><a href="https://github.com/joaopferreira7" target="_blank" rel="noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
+              <li><a href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Currículo (PDF) <span class="arrow" aria-hidden="true">↗</span></a></li>
             </ul>
             <div class="contact-alt" aria-live="polite">
               <button type="button" class="btn-outline small" id="copy-email">Copiar e-mail</button>
             </div>
-            <p class="hero-local"><span class="ponto-local" aria-hidden="true"></span>Bauru, São Paulo · Brasil</p>
+            <p class="rotulo local">Bauru, São Paulo · Brasil</p>
           </div>
           <form class="contact" id="contact-form">
             <label>Nome<input name="nome" placeholder="Seu nome" required /></label>
@@ -297,8 +354,8 @@
     </div>
   </dialog>
 
-  <script src="menu.js?v=2026-12-01c"></script>
-  <script src="dados.js?v=2026-12-01c"></script>
-  <script src="script.js?v=2026-12-01c"></script>
+  <script src="menu.js?v=2026-12-01e"></script>
+  <script src="dados.js?v=2026-12-01e"></script>
+  <script src="script.js?v=2026-12-01e"></script>
 </body>
 </html>
