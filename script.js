@@ -12,26 +12,30 @@ const projects = projectsData.filter((p) => !p.featured);
 const icon = (name, variant = "original") =>
   `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${name}/${name}-${variant}.svg`;
 
+// Stack: categoria (filtro), nome, uso real e ícone do devicon.
+const CATEGORIAS = { linguagens: "Linguagens", frameworks: "Frameworks", dados: "Dados", ferramentas: "Ferramentas" };
 const toolsMain = [
-  { name: "Java", role: "Estágio: sustentação de automações", img: icon("java") },
-  { name: "Python", role: "APIs, back-end e IA", img: icon("python") },
-  { name: "Flask", role: "APIs REST (FinTrack)", img: icon("flask") },
-  { name: "SQL", role: "MySQL e SQL Server", img: icon("microsoftsqlserver") },
-  { name: "C#", role: "Jogos e aplicações .NET", img: icon("csharp") },
-  { name: "Unity", role: "Jogos 2D, 3D e VR", img: icon("unity") },
-  { name: "Docker", role: "Ambiente do FinTrack", img: icon("docker") },
-  { name: "Git & GitHub", role: "Versionamento e equipe", img: icon("github") },
+  { cat: "linguagens", name: "Java", role: "Desenvolvimento e sustentação de automações (RPA) no estágio.", img: icon("java") },
+  { cat: "linguagens", name: "Python", role: "APIs, aplicações web, análise de dados e visão computacional.", img: icon("python") },
+  { cat: "linguagens", name: "C#", role: "Aplicações .NET e mecânicas de jogos em Unity.", img: icon("csharp") },
+  { cat: "linguagens", name: "JavaScript", role: "Interfaces web, interatividade e integração com APIs.", img: icon("javascript") },
+  { cat: "linguagens", name: "HTML & CSS", role: "Estrutura semântica e interfaces que se adaptam a qualquer tela.", img: icon("html5") },
+  { cat: "frameworks", name: "Flask", role: "APIs REST e aplicações completas, como o FinTrack e o Meu Bolso.", img: icon("flask") },
+  { cat: "frameworks", name: "Flutter", role: "Aplicativos multiplataforma com Dart, em equipe.", img: icon("flutter") },
+  { cat: "frameworks", name: "Unity", role: "Jogos 2D, física e experiências em realidade virtual.", img: icon("unity") },
+  { cat: "dados", name: "MySQL & SQL Server", role: "Modelagem relacional e consultas SQL.", img: icon("mysql") },
+  { cat: "dados", name: "PostgreSQL & SQLite", role: "Persistência em aplicações web e dados locais.", img: icon("postgresql") },
+  { cat: "dados", name: "YOLOv8 & PyTorch", role: "Detecção e leitura de dígitos no AutoLeitura (equipe).", img: icon("pytorch") },
+  { cat: "ferramentas", name: "Git & GitHub", role: "Versionamento, colaboração e organização dos projetos.", img: icon("github") },
+  { cat: "ferramentas", name: "Docker", role: "Empacotamento de aplicações e ambientes reproduzíveis.", img: icon("docker") },
+  { cat: "ferramentas", name: "pytest", role: "Testes automatizados de regras de negócio em Python.", img: icon("pytest") },
 ];
 
 const toolsExtra = [
-  { name: "pytest", img: icon("pytest") },
   { name: "Redis", img: icon("redis") },
   { name: "MongoDB", img: icon("mongodb") },
   { name: "OpenCV", img: icon("opencv") },
-  { name: "PyTorch", img: icon("pytorch") },
-  { name: "Flutter", img: icon("flutter") },
   { name: "Unreal Engine", img: icon("unrealengine") },
-  { name: "HTML, CSS & JS", img: icon("javascript") },
 ];
 
 // ===== Renderização =====
@@ -60,17 +64,19 @@ const thumb = (p, cls) => {
 // A imagem do destaque também leva à página; teclado e leitor de tela usam o botão logo abaixo.
 const capaDestaque = (p) =>
   hasPage(p)
-    ? `<a class="feat-shot" href="${projectUrl(p)}" tabindex="-1" aria-hidden="true">${thumb(p, "feat-thumb")}</a>`
+    ? `<a class="feat-shot" href="${projectUrl(p)}" tabindex="-1" aria-hidden="true">${thumb(p, "feat-thumb")}<span class="feat-badge">↗</span></a>`
     : `<div class="feat-shot">${thumb(p, "feat-thumb")}</div>`;
+
+const numero = (i) => String(i + 1).padStart(2, "0");
 
 document.getElementById("featured-list").innerHTML = featured
   .map(
-    (p) => `
+    (p, i) => `
     <article class="feat reveal">
       ${capaDestaque(p)}
       <div class="feat-body">
         <span class="feat-kind">${p.kind}</span>
-        <h3>${p.name}</h3>
+        <div class="feat-head"><h3>${p.name}</h3><span class="feat-num" aria-hidden="true">${numero(i)}</span></div>
         <p class="feat-resumo">${p.resumo || p.desc || p.problem}</p>
         ${tagsHtml(p.tags)}
         <div class="feat-links">
@@ -93,7 +99,7 @@ document.getElementById("project-list").innerHTML = projects
         <p>${p.desc}</p>
         ${tagsHtml(p.tags)}
       </div>
-      <span class="project-arrow" aria-hidden="true">${hasPage(p) ? "→" : "↗"}</span>
+      <span class="project-arrow" aria-hidden="true"><span class="feat-num">${numero(featured.length + projects.indexOf(p))}</span>${hasPage(p) ? "→" : "↗"}</span>
     </a>`
   )
   .join("");
@@ -101,12 +107,28 @@ document.getElementById("project-list").innerHTML = projects
 document.getElementById("tool-main").innerHTML = toolsMain
   .map(
     (t) => `
-    <div class="tool">
-      <div class="tool-icon"><img src="${t.img}" alt="" loading="lazy" /></div>
-      <div><h3>${t.name}</h3><span>${t.role}</span></div>
-    </div>`
+    <article class="stack-card" data-cat="${t.cat}">
+      <div class="stack-top">
+        <span class="stack-cat">${CATEGORIAS[t.cat]}</span>
+        <span class="tool-icon"><img src="${t.img}" alt="" loading="lazy" /></span>
+      </div>
+      <h3>${t.name}</h3>
+      <p>${t.role}</p>
+    </article>`
   )
   .join("");
+
+document.getElementById("stack-filters").addEventListener("click", (e) => {
+  const btn = e.target.closest(".filter");
+  if (!btn) return;
+  document.querySelectorAll("#stack-filters .filter").forEach((b) => {
+    b.classList.toggle("active", b === btn);
+    b.setAttribute("aria-pressed", b === btn);
+  });
+  const cartoes = [...document.querySelectorAll(".stack-card")];
+  cartoes.forEach((c) => (c.hidden = btn.dataset.stack !== "todas" && c.dataset.cat !== btn.dataset.stack));
+  animarTroca(cartoes.filter((c) => !c.hidden));
+});
 
 document.getElementById("tool-extra").innerHTML = toolsExtra
   .map(
@@ -324,15 +346,15 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-// Baralho de capturas acompanha o mouse
-const deck = document.getElementById("deck");
-if (deck && !semMovimento && matchMedia("(pointer: fine)").matches) {
+// A escultura do topo acompanha o mouse de leve
+const arte = document.querySelector(".hero-art");
+if (arte && !semMovimento && matchMedia("(pointer: fine)").matches) {
   // A suavização é só a transição do CSS.
+  const hero = arte.closest(".hero");
   const mover = (x, y) => {
-    deck.style.setProperty("--mx", x.toFixed(3));
-    deck.style.setProperty("--my", y.toFixed(3));
+    hero.style.setProperty("--mx", x.toFixed(3));
+    hero.style.setProperty("--my", y.toFixed(3));
   };
-  const hero = deck.closest(".hero");
   hero.addEventListener("pointermove", (e) => {
     if (document.documentElement.classList.contains("parado")) return;
     const r = hero.getBoundingClientRect();
@@ -341,7 +363,7 @@ if (deck && !semMovimento && matchMedia("(pointer: fine)").matches) {
   hero.addEventListener("pointerleave", () => mover(0, 0));
 }
 
-// Pausa das animações contínuas (faixa, baralho e ponto de status)
+// Pausa das animações contínuas (faixa, escultura e ponto de status)
 const pausa = document.getElementById("motion-toggle");
 pausa.addEventListener("click", () => {
   const parado = document.documentElement.classList.toggle("parado");
@@ -352,7 +374,7 @@ const foraIO = new IntersectionObserver(
   (entries) => entries.forEach((en) => en.target.classList.toggle("fora", !en.isIntersecting)),
   { rootMargin: "50% 0px" }
 );
-document.querySelectorAll(".hero, .marquee").forEach((el) => foraIO.observe(el));
+document.querySelectorAll(".hero, .faixa").forEach((el) => foraIO.observe(el));
 
 // Prévia muda do vídeo ao passar o mouse na capa
 if (!semMovimento && matchMedia("(hover: hover) and (pointer: fine)").matches) {

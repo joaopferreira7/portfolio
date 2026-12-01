@@ -14,6 +14,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0e0e0e" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -35,43 +36,44 @@
   <link rel="icon" href="https://github.com/joaopferreira7.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2026-11-30f" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="img/hero/escultura.webp" imagesrcset="img/hero/escultura-800.webp 800w, img/hero/escultura.webp 1600w" imagesizes="(max-width: 960px) 100vw, 1244px" fetchpriority="high" />
+  <link rel="stylesheet" href="style.css?v=2026-12-01a" />
 </head>
 <body>
   <nav class="nav" aria-label="Principal">
-    <a class="nav-brand" href="#inicio">João Pedro Ferreira</a>
+    <a class="nav-brand" href="#inicio">jp<span class="ponto">.</span><span class="sr">João Pedro Ferreira</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="#inicio" class="active">Início</a>
       <a href="#projetos">Projetos</a>
+      <a href="#sobre">Sobre</a>
       <a href="#experiencia">Experiência</a>
       <a href="#formacao">Formação</a>
       <a href="#certificados">Certificados</a>
-      <a href="#contato">Contato</a>
+      <a href="#contato" class="nav-cta">Vamos conversar</a>
     </div>
   </nav>
 
   <div class="layout">
     <main>
-      <!-- Hero -->
+      <!-- Topo -->
       <section id="inicio" class="hero">
+        <img class="hero-art" src="img/hero/escultura.webp" srcset="img/hero/escultura-800.webp 800w, img/hero/escultura.webp 1600w" sizes="(max-width: 960px) 100vw, 1244px" alt="" width="1600" height="900" fetchpriority="high" />
+        <p class="hero-marca" aria-hidden="true">Portfólio</p>
         <div class="hero-text">
-          <div class="hero-meta intro" style="--d:0">
-            <img class="avatar" src="https://github.com/joaopferreira7.png?size=160" alt="Foto de João Pedro Ferreira" width="56" height="56" />
-            <div>
-              <p class="hero-role">Desenvolvedor de software · Java &amp; Unity</p>
-              <p class="hero-status"><span class="dot" aria-hidden="true"></span>Aberto a oportunidades · Bauru/SP</p>
-            </div>
-          </div>
-          <h1 class="hero-name"><span class="ln"><span style="--d:1">João Pedro</span></span> <span class="ln"><span style="--d:2">Ferreira</span></span></h1>
-          <p class="lead intro" style="--d:3">Estagiário de desenvolvimento Java na <strong>Yank Solutions</strong> e estudante de Ciência da Computação na UNISAGRADO (Bauru/SP). Construo back-ends e APIs REST em Python e Java, e jogos em Unity com C#. Busco minha próxima oportunidade em desenvolvimento de software.</p>
+          <p class="hero-status intro" style="--d:0"><span class="dot" aria-hidden="true"></span>Aberto a novas oportunidades</p>
+          <h1 class="hero-name"><span class="ln"><span style="--d:1">João Pedro</span></span> <span class="ln"><span style="--d:2">Ferreira<span class="ponto">.</span></span></span></h1>
+          <p class="hero-role intro" style="--d:3">Desenvolvedor de software</p>
+          <p class="lead intro" style="--d:3">Entre a lógica e a criatividade.<br />Transformo problemas reais em software que faz a diferença.</p>
+          <p class="hero-fato intro" style="--d:4">Estagiário de desenvolvimento Java na <strong>Yank Solutions</strong> e estudante de Ciência da Computação na <strong>UNISAGRADO</strong>.</p>
 
           <div class="cta intro" style="--d:4">
-            <a class="btn" href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Baixar CV (PDF)</a>
-            <a class="btn-outline" href="#projetos">Ver projetos <span class="arrow" aria-hidden="true">↓</span></a>
+            <a class="btn" href="#projetos">Explorar projetos <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="btn-outline" href="#contato">Entrar em contato <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="btn-outline" href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Baixar CV (PDF)</a>
           </div>
-          <div class="social">
+          <div class="social intro" style="--d:5">
             <a href="https://github.com/joaopferreira7" target="_blank" rel="noopener" aria-label="GitHub">
               <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
             </a>
@@ -87,42 +89,61 @@
           </div>
         </div>
 
-        <div class="deck" id="deck">
-          <a class="deck-card" href="projetos/jornada-do-bem.html" style="--i:0">
-            <img src="img/projetos/jornada-do-bem/imagem1-thumb.webp" alt="Captura da Jornada do Bem" width="640" height="360" />
-            <span class="deck-cap"><strong>Jornada do Bem</strong><span>Flutter</span></span>
-          </a>
-          <a class="deck-card" href="projetos/chronomundi.html" style="--i:1">
-            <img src="img/projetos/chronomundi/cena2-thumb.webp" alt="Captura do ChronoMundi" width="640" height="360" />
-            <span class="deck-cap"><strong>ChronoMundi</strong><span>Unity · VR</span></span>
-          </a>
-          <a class="deck-card" href="projetos/protocolo-omega.html" style="--i:2">
-            <img src="img/projetos/protocolo-omega/primeira-pessoa-thumb.webp" alt="Captura do Protocolo Ômega" width="640" height="360" />
-            <span class="deck-cap"><strong>Protocolo Ômega</strong><span>Unreal Engine 5</span></span>
-          </a>
+        <div class="hero-rodape">
+          <p class="hero-local"><span class="ponto-local" aria-hidden="true"></span>Bauru, SP — Brasil</p>
+          <p class="hero-lema" aria-hidden="true">Lógica × criatividade<br />Diferentes formas. Novas possibilidades.</p>
+          <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">Pausar animações</button>
         </div>
-        <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">Pausar animações</button>
       </section>
 
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>Java</span><span>Python</span><span>APIs REST</span><span>Flask</span><span>SQL</span><span>Docker</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
-          <span>Java</span><span>Python</span><span>APIs REST</span><span>Flask</span><span>SQL</span><span>Docker</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+      <div class="faixa" aria-hidden="true">
+        <p class="faixa-rotulo">Ferramentas do meu dia a dia</p>
+        <div class="marquee">
+          <div class="marquee-track">
+            <span>Java</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+            <span>Java</span><span>Python</span><span>Flask</span><span>APIs REST</span><span>MySQL</span><span>Docker</span><span>Git</span><span>RPA</span><span>C#</span><span>Unity</span><span>Flutter</span><span>Unreal Engine</span>
+          </div>
         </div>
       </div>
 
       <!-- Projetos -->
       <section id="projetos" class="section">
-        <h2 class="title">Projetos</h2>
+        <p class="kicker"><span>01 /</span> Projetos selecionados</p>
+        <h2 class="title">Ideias que viraram código.</h2>
         <div class="featured" id="featured-list"></div>
         <h3 class="subtitle">Outros projetos</h3>
         <div class="projects" id="project-list"></div>
-        <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Ver todos no GitHub →</a>
+        <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Todos os repositórios <span class="arrow" aria-hidden="true">↗</span></a>
+      </section>
+
+      <!-- Sobre -->
+      <section id="sobre" class="section sobre">
+        <p class="kicker"><span>02 /</span> Além do código</p>
+        <h2 class="title">Curiosidade como ponto de partida.</h2>
+        <div class="sobre-texto">
+          <p>Sou João Pedro, estudante de <strong>Ciência da Computação na UNISAGRADO</strong> e estagiário de desenvolvimento Java na <strong>Yank Solutions</strong>. Aprendo construindo: de APIs e aplicações web a visão computacional e jogos.</p>
+          <a class="link-seta" href="#experiencia">Conheça minha trajetória <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+        <div class="focos">
+          <article class="foco">
+            <h3>Software de ponta a ponta</h3>
+            <p>Back-ends, APIs e interfaces que conectam regras de negócio a uma experiência clara.</p>
+          </article>
+          <article class="foco">
+            <h3>Tecnologia aplicada</h3>
+            <p>Visão computacional e IA para explorar problemas reais, com projetos acadêmicos em equipe.</p>
+          </article>
+          <article class="foco">
+            <h3>Criatividade em movimento</h3>
+            <p>Jogos em Unity e experiências interativas que aproximam lógica, narrativa e design.</p>
+          </article>
+        </div>
       </section>
 
       <!-- Experiência -->
       <section id="experiencia" class="section">
-        <h2 class="title">Experiência</h2>
+        <p class="kicker"><span>03 /</span> Experiência</p>
+        <h2 class="title">Cada experiência, uma nova perspectiva.</h2>
         <div class="timeline">
           <article class="tl-item tl-main">
             <div>
@@ -171,7 +192,8 @@
 
       <!-- Formação -->
       <section id="formacao" class="section">
-        <h2 class="title">Formação</h2>
+        <p class="kicker"><span>04 /</span> Formação</p>
+        <h2 class="title">Aprender construindo.</h2>
         <div class="edu" id="edu-list"></div>
         <div class="edu-extra">
           <div>
@@ -191,7 +213,8 @@
 
       <!-- Certificados -->
       <section id="certificados" class="section">
-        <h2 class="title">Certificados</h2>
+        <p class="kicker"><span>05 /</span> Certificados</p>
+        <h2 class="title">Formação complementar.</h2>
         <div class="cert-stats" id="cert-stats"></div>
         <div class="filters" role="group" aria-label="Filtrar certificados" id="cert-filters">
           <button type="button" class="filter active" data-filter="todos" aria-pressed="true">Todos</button>
@@ -205,36 +228,56 @@
 
       <!-- Ferramentas -->
       <section id="ferramentas" class="section">
-        <h2 class="title">Ferramentas</h2>
-        <h3 class="subtitle">Uso no dia a dia</h3>
-        <div class="tools" id="tool-main"></div>
+        <p class="kicker"><span>06 /</span> Stack tecnológica</p>
+        <h2 class="title">A ferramenta certa. Para cada desafio.</h2>
+        <p class="sec-lead">Um repertório que cresce com a prática: linguagens, frameworks e ferramentas que fazem parte dos meus estudos e projetos.</p>
+        <div class="filters" role="group" aria-label="Filtrar ferramentas" id="stack-filters">
+          <button type="button" class="filter active" data-stack="todas" aria-pressed="true">Todas</button>
+          <button type="button" class="filter" data-stack="linguagens" aria-pressed="false">Linguagens</button>
+          <button type="button" class="filter" data-stack="frameworks" aria-pressed="false">Frameworks</button>
+          <button type="button" class="filter" data-stack="dados" aria-pressed="false">Dados</button>
+          <button type="button" class="filter" data-stack="ferramentas" aria-pressed="false">Ferramentas</button>
+        </div>
+        <div class="stack" id="tool-main"></div>
         <h3 class="subtitle">Também já trabalhei com</h3>
-        <div class="tools tools-small" id="tool-extra"></div>
+        <div class="tools-small" id="tool-extra"></div>
       </section>
 
       <!-- Contato -->
       <section id="contato" class="section">
-        <h2 class="title">Vamos conversar</h2>
-        <form class="contact" id="contact-form">
-          <label>Nome<input name="nome" placeholder="Seu nome" required /></label>
-          <label>E-mail<input name="email" type="email" placeholder="seu@email.com" required /></label>
-          <label class="full">Assunto
-            <select name="assunto">
-              <option>Vaga / Oportunidade</option>
-              <option>Projeto em parceria</option>
-              <option>Outro</option>
-            </select>
-          </label>
-          <label class="full">Mensagem<textarea name="mensagem" rows="5" placeholder="Sua mensagem" required></textarea></label>
-          <button class="btn full" type="submit">Enviar mensagem</button>
-          <p class="form-note full" id="form-note" aria-live="polite">Prefere e-mail direto? <a href="mailto:jpf190617@gmail.com">jpf190617@gmail.com</a></p>
-        </form>
-        <div class="contact-alt" aria-live="polite">
-          <button type="button" class="btn-outline small" id="copy-email">Copiar e-mail</button>
+        <p class="kicker"><span>07 /</span> Contato</p>
+        <h2 class="title">Toda boa conexão começa com um olá.</h2>
+        <div class="contato-grid">
+          <div class="contato-info">
+            <p>Tem uma oportunidade, um projeto ou uma ideia? Estou aberto a conversar sobre desenvolvimento de software e novos desafios.</p>
+            <ul class="contato-links">
+              <li><a href="mailto:jpf190617@gmail.com">jpf190617@gmail.com</a></li>
+              <li><a href="https://www.linkedin.com/in/joaopedroferreira19" target="_blank" rel="noopener">LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/joaopferreira7" target="_blank" rel="noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="contact-alt" aria-live="polite">
+              <button type="button" class="btn-outline small" id="copy-email">Copiar e-mail</button>
+            </div>
+            <p class="hero-local"><span class="ponto-local" aria-hidden="true"></span>Bauru, São Paulo · Brasil</p>
+          </div>
+          <form class="contact" id="contact-form">
+            <label>Nome<input name="nome" placeholder="Seu nome" required /></label>
+            <label>E-mail<input name="email" type="email" placeholder="seu@email.com" required /></label>
+            <label class="full">Assunto
+              <select name="assunto">
+                <option>Vaga / Oportunidade</option>
+                <option>Projeto em parceria</option>
+                <option>Outro</option>
+              </select>
+            </label>
+            <label class="full">Mensagem<textarea name="mensagem" rows="5" placeholder="Sua mensagem" required></textarea></label>
+            <button class="btn full" type="submit">Enviar mensagem</button>
+            <p class="form-note full" id="form-note" aria-live="polite">Seus dados são usados só para responder ao seu contato. Prefere e-mail direto? <a href="mailto:jpf190617@gmail.com">jpf190617@gmail.com</a></p>
+          </form>
         </div>
       </section>
 
-      <footer class="footer">© <span id="year"></span> João Pedro Ferreira · Feito com HTML, CSS e JavaScript · Hospedado na Vercel</footer>
+      <footer class="footer"><span class="nav-brand-mini">jp<span class="ponto">.</span></span> © <span id="year"></span> João Pedro Ferreira · Feito com HTML, CSS e JavaScript · Hospedado na Vercel</footer>
     </main>
   </div>
 
@@ -247,8 +290,8 @@
     </div>
   </dialog>
 
-  <script src="menu.js?v=2026-11-30f"></script>
-  <script src="dados.js?v=2026-11-30f"></script>
-  <script src="script.js?v=2026-11-30f"></script>
+  <script src="menu.js?v=2026-12-01a"></script>
+  <script src="dados.js?v=2026-12-01a"></script>
+  <script src="script.js?v=2026-12-01a"></script>
 </body>
 </html>
