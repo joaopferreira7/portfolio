@@ -6,107 +6,65 @@
 // endereço aleatório que o FormSubmit envia depois da ativação.
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
 
-const featured = projectsData.filter((p) => p.featured);
-const projects = projectsData.filter((p) => !p.featured);
-
 const icon = (name, variant = "original") =>
   `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${name}/${name}-${variant}.svg`;
 
-// Stack: categoria (filtro), nome, uso real e ícone do devicon.
-const CATEGORIAS = { linguagens: "Linguagens", frameworks: "Frameworks", dados: "Dados", ferramentas: "Ferramentas" };
-const toolsMain = [
-  { cat: "linguagens", name: "Java", role: "Desenvolvimento e sustentação de automações (RPA) no estágio.", img: icon("java") },
-  { cat: "linguagens", name: "Python", role: "APIs, aplicações web, análise de dados e visão computacional.", img: icon("python") },
-  { cat: "linguagens", name: "C#", role: "Aplicações .NET e mecânicas de jogos em Unity.", img: icon("csharp") },
-  { cat: "linguagens", name: "JavaScript", role: "Interfaces web, interatividade e integração com APIs.", img: icon("javascript") },
-  { cat: "linguagens", name: "HTML & CSS", role: "Estrutura semântica e interfaces que se adaptam a qualquer tela.", img: icon("html5") },
-  { cat: "frameworks", name: "Spring Boot", role: "Ecossistema Java para serviços e APIs, no dia a dia.", img: icon("spring") },
-  { cat: "frameworks", name: "Flask", role: "APIs REST e aplicações completas, como o FinTrack e o Meu Bolso.", img: icon("flask") },
-  { cat: "frameworks", name: "Flutter", role: "Aplicativos multiplataforma com Dart, em equipe.", img: icon("flutter") },
-  { cat: "frameworks", name: "Unity", role: "Jogos 2D, física e experiências em realidade virtual.", img: icon("unity") },
-  { cat: "dados", name: "MySQL & SQL Server", role: "Modelagem relacional e consultas SQL.", img: icon("mysql") },
-  { cat: "dados", name: "PostgreSQL & SQLite", role: "Persistência em aplicações web e dados locais.", img: icon("postgresql") },
-  { cat: "dados", name: "YOLOv8 & PyTorch", role: "Detecção e leitura de dígitos no AutoLeitura (equipe).", img: icon("pytorch") },
-  { cat: "ferramentas", name: "Git & GitHub", role: "Versionamento, colaboração e organização dos projetos.", img: icon("github") },
-  { cat: "ferramentas", name: "Docker", role: "Empacotamento de aplicações e ambientes reproduzíveis.", img: icon("docker") },
-  { cat: "ferramentas", name: "pytest", role: "Testes automatizados de regras de negócio em Python.", img: icon("pytest") },
-];
-
-const toolsExtra = [
+// Ferramentas: uma linha compacta de ícones. Java e Spring Boot primeiro (foco em back-end Java).
+const stack = [
+  { name: "Java", img: icon("java") },
+  { name: "Spring Boot", img: icon("spring") },
+  { name: "Python", img: icon("python") },
+  { name: "Flask", img: icon("flask") },
+  { name: "MySQL & SQL Server", img: icon("mysql") },
+  { name: "PostgreSQL & SQLite", img: icon("postgresql") },
+  { name: "Docker", img: icon("docker") },
+  { name: "Git & GitHub", img: icon("github") },
+  { name: "pytest", img: icon("pytest") },
+  { name: "C#", img: icon("csharp") },
+  { name: "JavaScript", img: icon("javascript") },
+  { name: "HTML & CSS", img: icon("html5") },
+  { name: "Flutter", img: icon("flutter") },
+  { name: "Unity", img: icon("unity") },
+  { name: "YOLOv8 & PyTorch", img: icon("pytorch") },
   { name: "Redis", img: icon("redis") },
   { name: "MongoDB", img: icon("mongodb") },
   { name: "OpenCV", img: icon("opencv") },
   { name: "Unreal Engine", img: icon("unrealengine") },
 ];
+document.getElementById("stack").innerHTML = stack
+  .map((t) => `<span class="tool-chip"><img src="${t.img}" alt="" loading="lazy" />${t.name}</span>`)
+  .join("");
 
-// ===== Renderização =====
-const tagsHtml = (tags) => `<div class="tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>`;
+// ===== Projetos: grade compacta (destaques primeiro) =====
 // A capa leva o mesmo view-transition-name da capa na página do projeto.
 const estiloCapa = (p) =>
   [hasPage(p) ? `view-transition-name:capa-${p.id}` : "", p.imagePosition ? `object-position:${p.imagePosition}` : ""]
     .filter(Boolean)
     .join(";");
-const imagemCapa = (p, cls) =>
-  `<img class="${cls}" src="${p.image}" alt="Captura de tela do ${p.name}" loading="lazy" style="${estiloCapa(p)}" />`;
-// App de celular em destaque: três telas lado a lado em vez de uma fatia cortada.
-const telas = (p) => {
-  const [antes = "", depois = ""] = (p.gallery || [])
-    .filter((s) => s !== p.image)
-    .map((s) => `<img src="${s.replace(/\.webp$/, "-thumb.webp")}" alt="" loading="lazy" />`);
-  return `<div class="feat-thumb telas">${antes}${imagemCapa(p, "tela")}${depois}</div>`;
-};
-const thumb = (p, cls) => {
-  let capa = `<div class="${cls} thumb-empty" aria-hidden="true">${p.initials}</div>`;
-  if (p.image) capa = cls === "feat-thumb" && p.galleryVertical ? telas(p) : imagemCapa(p, cls);
+const capa = (p) => {
+  let img = `<span class="card-thumb thumb-empty" aria-hidden="true">${p.initials}</span>`;
+  if (p.image)
+    img = `<img class="card-thumb${p.galleryVertical ? " vertical" : ""}" src="${p.image}" alt="Captura de tela do ${p.name}" loading="lazy" style="${estiloCapa(p)}" />`;
   // Com vídeo, a capa ganha uma moldura onde a prévia toca ao passar o mouse.
-  const moldura = p.video && `midia${p.video.vertical ? " vertical" : ""}`;
-  return moldura ? `<span class="${moldura}" data-video="${p.video.src}">${capa}</span>` : capa;
+  return p.video ? `<span class="midia${p.video.vertical ? " vertical" : ""}" data-video="${p.video.src}">${img}</span>` : img;
 };
-// A imagem do destaque também leva à página; teclado e leitor de tela usam o botão logo abaixo.
-const capaDestaque = (p) =>
-  hasPage(p)
-    ? `<a class="feat-shot" href="${projectUrl(p)}" tabindex="-1" aria-hidden="true">${thumb(p, "feat-thumb")}<span class="feat-badge">↗</span></a>`
-    : `<div class="feat-shot">${thumb(p, "feat-thumb")}</div>`;
+const alvo = (p) => `href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}`;
+const ordem = [...projectsData.filter((p) => p.featured), ...projectsData.filter((p) => !p.featured)];
 
-const numero = (i) => String(i + 1).padStart(2, "0");
-
-document.getElementById("featured-list").innerHTML = featured
+document.getElementById("project-grid").innerHTML = ordem
   .map(
-    (p, i) => `
-    <article class="feat reveal${i === 0 ? " primeiro" : ""}" data-area="${p.area || ""}">
-      ${capaDestaque(p)}
-      <div class="feat-body">
-        <span class="feat-kind">${p.kind}</span>
-        <div class="feat-head"><h3>${p.name}</h3><span class="feat-num" aria-hidden="true">${numero(i)}</span></div>
-        <p class="feat-resumo">${p.resumo || p.desc || p.problem}</p>
-        ${tagsHtml(p.tags)}
-        <div class="feat-links">
-          ${hasPage(p) ? `<a class="btn small" href="${projectUrl(p)}">${p.video ? "Ver vídeo e capturas" : "Ver capturas"} →</a>` : ""}
-          ${p.repo ? `<a class="btn-outline small" href="${GITHUB}/${p.repo}" target="_blank" rel="noopener">Código ↗</a>` : ""}
-          ${(p.links || []).map((l) => `<a class="btn-outline small" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}
-        </div>
+    (p) => `
+    <article class="card" data-area="${p.area || ""}">
+      <a class="card-capa" ${alvo(p)} tabindex="-1" aria-hidden="true">${capa(p)}</a>
+      <div class="card-corpo">
+        <span class="rotulo">${p.kind}</span>
+        <h3><a ${alvo(p)}>${p.name}${hasPage(p) ? "" : ' <span aria-hidden="true">↗</span>'}</a></h3>
+        <p class="card-resumo">${p.resumo || p.desc || p.problem}</p>
       </div>
     </article>`
   )
   .join("");
 
-document.getElementById("project-list").innerHTML = projects
-  .map(
-    (p) => `
-    <a class="project" data-area="${p.area || ""}" href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}>
-      ${thumb(p, "project-thumb")}
-      <div class="project-body">
-        <h3>${p.name}</h3>
-        <p>${p.desc}</p>
-        ${tagsHtml(p.tags)}
-      </div>
-      <span class="project-arrow" aria-hidden="true"><span class="feat-num">${numero(featured.length + projects.indexOf(p))}</span>${hasPage(p) ? "→" : "↗"}</span>
-    </a>`
-  )
-  .join("");
-
-// Filtro de projetos por área: vale para os destaques e para a lista.
-// O primeiro destaque visível ocupa a linha inteira; "Outros projetos" some quando fica vazio.
 document.getElementById("project-filters").addEventListener("click", (e) => {
   const btn = e.target.closest(".filter");
   if (!btn) return;
@@ -115,48 +73,10 @@ document.getElementById("project-filters").addEventListener("click", (e) => {
     b.setAttribute("aria-pressed", b === btn);
   });
   const area = btn.dataset.area;
-  const cartoes = [...document.querySelectorAll(".feat, .project")];
+  const cartoes = [...document.querySelectorAll("#project-grid .card")];
   cartoes.forEach((c) => (c.hidden = area !== "todos" && c.dataset.area !== area));
-  const destaques = [...document.querySelectorAll(".feat")];
-  destaques.forEach((f) => f.classList.remove("primeiro"));
-  destaques.find((f) => !f.hidden)?.classList.add("primeiro");
-  const semOutros = projects.length === 0 || [...document.querySelectorAll(".project")].every((p) => p.hidden);
-  document.getElementById("outros-titulo").hidden = semOutros;
   animarTroca(cartoes.filter((c) => !c.hidden));
 });
-
-document.getElementById("tool-main").innerHTML = toolsMain
-  .map(
-    (t) => `
-    <article class="stack-card" data-cat="${t.cat}">
-      <div class="stack-top">
-        <span class="stack-cat">${CATEGORIAS[t.cat]}</span>
-        <span class="tool-icon"><img src="${t.img}" alt="" loading="lazy" /></span>
-      </div>
-      <h3>${t.name}</h3>
-      <p>${t.role}</p>
-    </article>`
-  )
-  .join("");
-
-document.getElementById("stack-filters").addEventListener("click", (e) => {
-  const btn = e.target.closest(".filter");
-  if (!btn) return;
-  document.querySelectorAll("#stack-filters .filter").forEach((b) => {
-    b.classList.toggle("active", b === btn);
-    b.setAttribute("aria-pressed", b === btn);
-  });
-  const cartoes = [...document.querySelectorAll(".stack-card")];
-  cartoes.forEach((c) => (c.hidden = btn.dataset.stack !== "todas" && c.dataset.cat !== btn.dataset.stack));
-  animarTroca(cartoes.filter((c) => !c.hidden));
-});
-
-document.getElementById("tool-extra").innerHTML = toolsExtra
-  .map(
-    (t) => `
-    <div class="tool-chip"><img src="${t.img}" alt="" loading="lazy" /><span>${t.name}</span></div>`
-  )
-  .join("");
 
 // ===== Formação =====
 document.getElementById("edu-list").innerHTML = education
@@ -351,13 +271,16 @@ function contar(el) {
   requestAnimationFrame(passo);
 }
 
-// Só os destaques e os números dos certificados entram ao rolar
-document.querySelectorAll(".cert-stats > *").forEach((el) => el.classList.add("reveal"));
+// Só o texto da Yank (linha a linha) e os números dos certificados entram ao rolar.
+// A classe .reveal é posta aqui: sem JavaScript nada fica escondido.
+if (!semMovimento) {
+  document.querySelectorAll(".yank .linha, .cert-stats > *").forEach((el) => el.classList.add("reveal"));
+}
 const io = new IntersectionObserver(
   (entries) => {
     const novos = entries.filter((en) => en.isIntersecting).map((en) => en.target);
     novos.forEach((el, i) => {
-      el.style.setProperty("--stagger", `${Math.min(i, 8) * 70}ms`);
+      el.style.setProperty("--stagger", `${Math.min(i, 8) * 140}ms`);
       el.classList.add("visible");
       if (el.matches(".stat")) el.querySelectorAll("strong").forEach(contar);
       io.unobserve(el);
@@ -366,36 +289,69 @@ const io = new IntersectionObserver(
   { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+// Com movimento reduzido os contadores já mostram o valor final.
 
-// A escultura do topo acompanha o mouse de leve
-const arte = document.querySelector(".hero-art");
-if (arte && !semMovimento && matchMedia("(pointer: fine)").matches) {
-  // A suavização é só a transição do CSS.
-  const hero = arte.closest(".hero");
-  const mover = (x, y) => {
-    hero.style.setProperty("--mx", x.toFixed(3));
-    hero.style.setProperty("--my", y.toFixed(3));
-  };
-  hero.addEventListener("pointermove", (e) => {
-    if (document.documentElement.classList.contains("parado")) return;
-    const r = hero.getBoundingClientRect();
-    mover((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
+// ===== Engrenagem da requisição (FinTrack por dentro) =====
+// A cena fica presa e a rolagem empurra a requisição pelas 7 etapas.
+// Sem JavaScript ou com movimento reduzido, fica o diagrama estático do HTML.
+const cena = document.getElementById("fintrack");
+if (cena && !semMovimento) {
+  cena.classList.add("engrenagem");
+  // A sanfona fica toda aberta (sem "name", senão abrir uma fecha as outras); a rolagem escolhe a etapa.
+  cena.querySelectorAll(".etapa details").forEach((d) => {
+    d.removeAttribute("name");
+    d.open = true;
+    d.querySelector("summary").tabIndex = -1; // não abre nem fecha nada aqui: fora da ordem do Tab
   });
-  hero.addEventListener("pointerleave", () => mover(0, 0));
-}
+  cena.addEventListener("click", (e) => {
+    if (e.target.closest(".etapa summary")) e.preventDefault();
+  });
+  const trilho = cena.querySelector(".ft-trilho");
+  const palco = cena.querySelector(".ft-palco");
+  const pacote = cena.querySelector(".ft-pacote");
+  const etapas = [...cena.querySelectorAll(".etapa")];
+  let centros = [];
+  let atual = -1;
 
-// Pausa das animações contínuas (faixa, escultura e ponto de status)
-const pausa = document.getElementById("motion-toggle");
-pausa.addEventListener("click", () => {
-  const parado = document.documentElement.classList.toggle("parado");
-  pausa.setAttribute("aria-pressed", parado);
-});
-// Longe da tela, elas também param
-const foraIO = new IntersectionObserver(
-  (entries) => entries.forEach((en) => en.target.classList.toggle("fora", !en.isIntersecting)),
-  { rootMargin: "50% 0px" }
-);
-document.querySelectorAll(".hero, .faixa").forEach((el) => foraIO.observe(el));
+  const medir = () => {
+    const base = palco.getBoundingClientRect();
+    centros = etapas.map((e) => {
+      const r = e.querySelector(".etapa-num").getBoundingClientRect();
+      return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top];
+    });
+  };
+  const ativar = (i) => {
+    if (i === atual) return;
+    atual = i;
+    etapas.forEach((e, j) => (j === i ? e.setAttribute("aria-current", "step") : e.removeAttribute("aria-current")));
+  };
+  let pedido = 0;
+  const atualizar = () => {
+    pedido = 0;
+    // progresso 0 → 1: quanto o trilho já passou por baixo do palco preso
+    const presoEm = parseFloat(getComputedStyle(palco).top) || 0;
+    const curso = trilho.offsetHeight - palco.offsetHeight;
+    const p = Math.min(1, Math.max(0, (presoEm - trilho.getBoundingClientRect().top) / curso));
+    const pos = p * (etapas.length - 1);
+    ativar(Math.round(pos));
+    const a = Math.floor(pos);
+    const b = Math.min(a + 1, etapas.length - 1);
+    const f = pos - a;
+    if (!centros.length) medir();
+    const x = centros[a][0] + (centros[b][0] - centros[a][0]) * f;
+    const y = centros[a][1] + (centros[b][1] - centros[a][1]) * f;
+    pacote.style.setProperty("--px", `${(x - 4.5).toFixed(1)}px`);
+    pacote.style.setProperty("--py", `${(y - 4.5).toFixed(1)}px`);
+  };
+  const pedir = () => (pedido ||= requestAnimationFrame(atualizar));
+  addEventListener("scroll", pedir, { passive: true });
+  addEventListener("resize", () => {
+    medir();
+    pedir();
+  });
+  medir();
+  atualizar();
+}
 
 // Prévia muda do vídeo ao passar o mouse na capa
 if (!semMovimento && matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -425,5 +381,5 @@ const navIO = new IntersectionObserver(
     }),
   { rootMargin: "-45% 0px -50% 0px" }
 );
-// Observa todas as seções: numa sem link no menu (Ferramentas), nenhum fica marcado.
+// Observa todas as seções: no topo (#inicio), que não tem link no menu, nenhum fica marcado.
 document.querySelectorAll("main > section").forEach((s) => navIO.observe(s));

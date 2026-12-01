@@ -166,9 +166,9 @@ test("index: sem violações axe serious/critical", async () => {
 
 // ---------- Menu ----------
 
-const ITENS_MENU = ["Início", "Projetos", "Sobre", "Experiência", "Formação", "Certificados", "Vamos conversar"];
+const ITENS_MENU = ["Experiência", "Como eu construo", "Projetos", "Formação", "Vamos conversar"];
 
-test("desktop: botão Menu oculto e os 7 links visíveis", async () => {
+test("desktop: botão Menu oculto e os 5 links visíveis", async () => {
   const { page, contexto } = await abrir("index.html");
   const botaoVisivel = await page.locator(".nav-toggle").isVisible();
   const visiveis = await page.locator(".nav-links a").evaluateAll((l) =>
@@ -502,43 +502,84 @@ test("vercel.json: /projeto?id= redireciona (308) só os ids que têm página; o
   assert.deepEqual([...semPag, "inexistente"].filter(casa), [], "ids sem página redirecionados para uma 404");
 });
 
-test("topo: a escultura carrega, é decorativa e tem versão menor para o celular", async () => {
-  const { page, contexto } = await abrir("/");
-  const arte = await page.$eval(".hero-art", (i) => i.decode().then(() => ({ alt: i.alt, largura: i.naturalWidth, srcset: i.srcset })));
-  await contexto.close();
-  assert.equal(arte.alt, "");
-  assert.ok(arte.largura > 0);
-  assert.match(arte.srcset, /escultura-800\.webp 800w/);
-});
+// ---------- Visual (redesign "manual da Braun", 12/2026) ----------
 
-test("visual: acento verde-limão, Manrope no texto e IBM Plex Mono nos rótulos", async () => {
+test("topo: só tipografia (sem escultura) e ficha técnica com cargo, empresa e formação", async () => {
   const { page, contexto } = await abrir("/");
   const r = await page.evaluate(() => ({
+    imagens: document.querySelectorAll(".hero img").length,
+    preload: document.querySelectorAll('link[rel="preload"][as="image"]').length,
+    nome: document.querySelector(".hero h1").textContent.replace(/\s+/g, " ").trim(),
+    ficha: document.querySelector(".hero .ficha")?.textContent || "",
+  }));
+  await contexto.close();
+  assert.equal(r.imagens, 0);
+  assert.equal(r.preload, 0);
+  assert.match(r.nome, /João Pedro Ferreira/);
+  assert.match(r.ficha, /Yank Solutions/);
+  assert.match(r.ficha, /UNISAGRADO/);
+  assert.match(r.ficha, /Java/);
+});
+
+test("visual: papel claro, acento laranja, Inter Tight no texto e JetBrains Mono nos rótulos", async () => {
+  const { page, contexto } = await abrir("/");
+  const r = await page.evaluate(() => ({
+    fundo: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(),
     acento: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
     texto: getComputedStyle(document.body).fontFamily,
-    rotulo: getComputedStyle(document.querySelector(".kicker")).fontFamily,
-    rotulos: document.querySelectorAll("main > .section .kicker").length,
-    secoes: document.querySelectorAll("main > .section").length,
+    rotulo: getComputedStyle(document.querySelector(".rotulo")).fontFamily,
+    kickers: document.querySelectorAll(".kicker").length,
   }));
   await contexto.close();
-  assert.equal(r.acento, "#b9ed36");
-  assert.match(r.texto, /^Manrope/);
-  assert.match(r.rotulo, /^"IBM Plex Mono"/);
-  assert.equal(r.rotulos, r.secoes, "cada seção tem o rótulo numerado");
+  assert.equal(r.fundo, "#f1f0ec");
+  assert.equal(r.acento, "#c2410c");
+  assert.match(r.texto, /^"Inter Tight"/);
+  assert.match(r.rotulo, /^"JetBrains Mono"/);
+  assert.equal(r.kickers, 0, "sem rótulos numerados 01 / …");
 });
 
-test("movimento reduzido: nada anima e o conteúdo fica visível", async () => {
+test("sem animação contínua: nada roda em loop na página inicial", async () => {
   const { page, contexto } = await abrir("/");
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(1500);
   const r = await page.evaluate(() => ({
-    animando: [".marquee-track", ".hero-art", ".hero-name .ln > span"].filter(
-      (s) => getComputedStyle(document.querySelector(s)).animationName !== "none"
-    ),
-    ocultos: [...document.querySelectorAll(".reveal")].filter((e) => getComputedStyle(e).opacity !== "1").length,
+    infinitas: document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length,
+    faixa: document.querySelectorAll(".marquee, .faixa").length,
   }));
-  assert.deepEqual(r.animando, []);
-  assert.equal(r.ocultos, 0);
   await contexto.close();
+  assert.deepEqual(r, { infinitas: 0, faixa: 0 });
+});
+
+test("movimento reduzido: nada anima, a engrenagem vira diagrama estático e tudo fica visível", async () => {
+  const contexto = await navegador.newContext({ ...DESKTOP, reducedMotion: "reduce" });
+  const page = await contexto.newPage();
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(servidor.url + "/");
+  const r = await page.evaluate(() => ({
+    animando: [...document.querySelectorAll(".intro")].filter((e) => getComputedStyle(e).animationName !== "none").length,
+    ocultos: [...document.querySelectorAll(".reveal")].filter((e) => getComputedStyle(e).opacity !== "1").length,
+    presa: document.getElementById("fintrack").classList.contains("engrenagem"),
+  }));
+  await contexto.close();
+  assert.deepEqual(r, { animando: 0, ocultos: 0, presa: false });
+});
+
+test("FinTrack sem a cena presa: etapas em sanfona, uma aberta por vez (começa na 1)", async () => {
+  const contexto = await navegador.newContext({ ...DESKTOP, reducedMotion: "reduce" });
+  const page = await contexto.newPage();
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(servidor.url + "/");
+  const abertas = () =>
+    page.$$eval("#fintrack .etapa", (l) =>
+      l.map((e, i) => (e.querySelector("pre").checkVisibility() ? i + 1 : 0)).filter(Boolean)
+    );
+  const inicio = await abertas();
+  await page.click("#fintrack .etapa:nth-child(4) summary");
+  const depois = await abertas();
+  const titulos = await page.$$eval("#fintrack .etapa summary", (l) => l.filter((s) => s.getClientRects().length).length);
+  await contexto.close();
+  assert.deepEqual(inicio, [1]);
+  assert.deepEqual(depois, [4], "abrir a 4 fecha a 1");
+  assert.equal(titulos, 7, "os 7 títulos ficam sempre à vista");
 });
 
 test("contador de certificados termina no valor certo", async () => {
@@ -550,6 +591,69 @@ test("contador de certificados termina no valor certo", async () => {
   assert.equal(await page.locator("#cert-stats strong").first().textContent(), total);
   await contexto.close();
 });
+
+// ---------- O pico: FinTrack por dentro ----------
+
+test("FinTrack por dentro: sem JavaScript, as 7 etapas e o código real aparecem; rótulo honesto (Python/Flask, sem Java)", async () => {
+  const { page, contexto } = await abrir("/", { javaScript: false });
+  const r = await page.$eval("#fintrack", (s) => ({
+    etapas: [...s.querySelectorAll("ol .etapa")].map((e) => ({
+      titulo: e.querySelector("h3")?.textContent.trim(),
+      codigo: e.querySelector("pre code")?.textContent.trim().length || 0,
+      visivel: e.getClientRects().length > 0,
+    })),
+    texto: s.textContent,
+    links: [...s.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+  }));
+  await contexto.close();
+  assert.equal(r.etapas.length, 7);
+  for (const e of r.etapas) {
+    assert.ok(e.titulo && e.codigo > 0 && e.visivel, JSON.stringify(e));
+  }
+  assert.match(r.texto, /Python/);
+  assert.match(r.texto, /Flask/);
+  assert.doesNotMatch(r.texto, /Java\b/);
+  assert.match(r.texto, /POST \/api\/v1\/gastos/);
+  assert.ok(r.links.includes("projetos/fintrack.html"));
+  assert.ok(r.links.some((h) => /github\.com\/joaopferreira7\/FinTrack$/.test(h)));
+});
+
+for (const [nome, opcoes] of [["desktop", {}], ["celular", { celular: true }]]) {
+  test(`FinTrack por dentro (${nome}): a rolagem empurra a requisição da etapa 1 à 7`, async () => {
+    const { page, contexto } = await abrir("/", opcoes);
+    await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
+    const ativa = async (fracao) => {
+      await page.evaluate((f) => {
+        const s = document.getElementById("fintrack");
+        const topo = s.getBoundingClientRect().top + scrollY;
+        scrollTo(0, topo + f * (s.offsetHeight - innerHeight));
+      }, fracao);
+      await page.waitForTimeout(250);
+      return page.evaluate(() => {
+        const atual = [...document.querySelectorAll("#fintrack .etapa")].findIndex((e) => e.getAttribute("aria-current") === "step");
+        const pre = document.querySelector('#fintrack .etapa[aria-current="step"] pre');
+        const r = pre.getBoundingClientRect();
+        return { atual: atual + 1, dentro: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, rola: pre.scrollWidth > pre.clientWidth };
+      });
+    };
+    const presa = await page.$eval("#fintrack", (s) => s.classList.contains("engrenagem") && s.offsetHeight > innerHeight * 3);
+    // Leitor de tela: as etapas apagadas continuam na árvore de acessibilidade (nada de visibility:hidden ou display:none)
+    const escondidas = await page.$$eval("#fintrack .etapa h3, #fintrack .etapa-det", (l) =>
+      l.filter((e) => ["hidden", "collapse"].includes(getComputedStyle(e).visibility) || getComputedStyle(e).display === "none").length
+    );
+    assert.equal(escondidas, 0, "etapas escondidas do leitor de tela");
+    const inicio = await ativa(0.01);
+    const meio = await ativa(0.5);
+    const fim = await ativa(0.99);
+    await contexto.close();
+    assert.ok(presa, "a cena fica presa na tela por várias telas de rolagem");
+    assert.equal(inicio.atual, 1);
+    assert.ok(meio.atual >= 3 && meio.atual <= 5, `meio: etapa ${meio.atual}`);
+    assert.equal(fim.atual, 7);
+    for (const e of [meio, fim]) assert.ok(e.dentro, "com a cena presa, o código da etapa ativa cabe na tela");
+    for (const e of [inicio, meio, fim]) assert.equal(e.rola, false, "o código não vira área de rolagem horizontal");
+  });
+}
 
 // ---------- Movimento e interação ----------
 
@@ -601,7 +705,8 @@ test('botão "Copiar e-mail" copia o endereço e confirma', async () => {
   await page.waitForFunction(() => /copiado/i.test(document.getElementById("copy-email").textContent), null, { timeout: 3000 });
   const copiado = await page.evaluate(() => navigator.clipboard.readText());
   await contexto.close();
-  assert.equal(copiado, "jpf190617@gmail.com");
+  const esperado = readFileSync(join(RAIZ, "dados.js"), "utf8").match(/const EMAIL = "([^"]+)"/)[1];
+  assert.equal(copiado, esperado);
 });
 
 test("filtros de certificados são botões de alternância (aria-pressed), sem papéis de aba", async () => {
@@ -616,32 +721,11 @@ test("filtros de certificados são botões de alternância (aria-pressed), sem p
   assert.deepEqual(r, { abas: 0, grupo: "group", pressionados: ["curso"] });
 });
 
-test("há um botão para pausar as animações contínuas", async () => {
-  const { page, contexto } = await abrir("index.html");
-  const estado = () =>
-    page.evaluate(() => ({
-      faixa: getComputedStyle(document.querySelector(".marquee-track")).animationPlayState,
-      arte: getComputedStyle(document.querySelector(".hero-art")).animationPlayState,
-      pressionado: document.getElementById("motion-toggle").getAttribute("aria-pressed"),
-    }));
-  await page.mouse.move(5, 5);
-  const antes = await estado();
-  await page.click("#motion-toggle");
-  await page.mouse.move(5, 5);
-  const depois = await estado();
-  await contexto.close();
-  assert.equal(antes.faixa, "running");
-  assert.equal(antes.pressionado, "false");
-  assert.equal(depois.faixa, "paused");
-  assert.equal(depois.arte.split(", ").at(-1), "paused"); // a flutuação para; a entrada termina
-  assert.equal(depois.pressionado, "true");
-});
-
-test("topo: botões para projetos, contato e CV", async () => {
+test("topo: dois botões, para os projetos e para o CV", async () => {
   const { page, contexto } = await abrir("index.html");
   const hrefs = await page.$$eval(".hero .cta a", (l) => l.map((a) => a.getAttribute("href")));
   await contexto.close();
-  assert.deepEqual(hrefs, ["#projetos", "#contato", "cv-joao-pedro-ferreira.pdf"]);
+  assert.deepEqual(hrefs, ["#projetos", "cv-joao-pedro-ferreira.pdf"]);
 });
 
 test("passar o mouse num projeto com vídeo toca uma prévia muda; sair remove", async () => {
@@ -674,45 +758,75 @@ test("a capa do cartão e a capa da página do projeto compartilham o nome de tr
 
 // ---------- Página inicial: o que o recrutador vê primeiro ----------
 
-test("início: projetos vêm antes da experiência", async () => {
+test("início: as seis cenas na ordem do brief", async () => {
   const { page, contexto } = await abrir("/");
   const secoes = await page.$$eval("main > section", (l) => l.map((s) => s.id));
   await contexto.close();
-  assert.deepEqual(secoes, ["inicio", "projetos", "sobre", "experiencia", "formacao", "certificados", "ferramentas", "contato"]);
+  assert.deepEqual(secoes, ["inicio", "experiencia", "fintrack", "projetos", "formacao", "contato"]);
 });
 
-test("destaques: imagem primeiro, sem caixa, com texto de até duas linhas; o primeiro é maior", async () => {
+test("experiência: abre com o estágio Java na Yank; as outras vêm em lista curta", async () => {
   const { page, contexto } = await abrir("/");
-  const cartoes = await page.$$eval(".feat", (l) =>
-    l.map((f) => {
-      const estilo = getComputedStyle(f);
-      return {
-        primeiro: f.firstElementChild.className,
-        imagens: f.querySelectorAll(".feat-shot img").length,
-        blocos: f.querySelectorAll("dl").length,
-        resumo: f.querySelector(".feat-resumo")?.textContent.trim().length || 0,
-        caixa: parseFloat(estilo.borderTopWidth) > 0 || estilo.backgroundColor !== "rgba(0, 0, 0, 0)",
-        largura: f.getBoundingClientRect().width,
-        titulo: f.querySelector("h3").textContent,
-      };
-    })
+  const r = await page.$eval("#experiencia", (s) => ({
+    destaque: s.querySelector(".yank")?.textContent || "",
+    outras: s.querySelectorAll(".outras-exp li").length,
+  }));
+  await contexto.close();
+  assert.match(r.destaque, /Yank Solutions/);
+  assert.match(r.destaque, /Java/);
+  assert.match(r.destaque, /11\/2025/);
+  assert.equal(r.outras, 4);
+});
+
+test("stack: linha compacta de ícones com nome, Java e Spring Boot primeiro, sem filtro nem descrição", async () => {
+  const { page, contexto } = await abrir("/");
+  const r = await page.evaluate(() => ({
+    nomes: [...document.querySelectorAll("#stack .tool-chip")].map((c) => c.textContent.trim()),
+    filtro: document.querySelectorAll("#stack-filters").length,
+    descricoes: document.querySelectorAll("#stack p").length,
+  }));
+  await contexto.close();
+  assert.ok(r.nomes.length >= 10);
+  assert.deepEqual(r.nomes.slice(0, 2), ["Java", "Spring Boot"]);
+  assert.equal(r.filtro, 0);
+  assert.equal(r.descricoes, 0);
+});
+
+test("projetos: grade compacta, cada cartão com capa primeiro e resumo de até duas linhas", async () => {
+  const { page, contexto } = await abrir("/");
+  const cartoes = await page.$$eval("#project-grid .card", (l) =>
+    l.map((c) => ({
+      primeiro: c.firstElementChild.className,
+      resumo: c.querySelector(".card-resumo")?.textContent.trim().length || 0,
+      titulo: c.querySelector("h3").textContent,
+      topo: Math.round(c.getBoundingClientRect().top),
+    }))
   );
   await contexto.close();
+  assert.equal(cartoes.length, 12);
   for (const c of cartoes) {
-    assert.equal(c.primeiro, "feat-shot", c.titulo);
-    assert.ok(c.imagens >= 1, c.titulo);
-    assert.equal(c.blocos, 0, c.titulo);
+    assert.match(c.primeiro, /card-capa/, c.titulo);
     assert.ok(c.resumo > 0 && c.resumo <= 130, `${c.titulo}: ${c.resumo} caracteres`);
-    assert.equal(c.caixa, false, c.titulo);
   }
-  assert.ok(cartoes[0].largura > cartoes[1].largura * 1.8);
+  assert.ok(cartoes.filter((c) => c.topo === cartoes[0].topo).length >= 3, "no desktop, três ou mais por linha");
 });
 
-test("destaques de app vertical mostram três telas", async () => {
-  const { page, contexto } = await abrir("/");
-  const telas = await page.locator(".feat", { hasText: "Círculos" }).locator(".telas img").count();
+test("celular: projetos em linhas curtas (miniatura ao lado do texto)", async () => {
+  const { page, contexto } = await abrir("/", { celular: true });
+  const r = await page.$eval("#project-grid .card", (c) => ({
+    capa: c.querySelector(".card-capa").getBoundingClientRect().width,
+    altura: c.getBoundingClientRect().height,
+  }));
   await contexto.close();
-  assert.equal(telas, 3);
+  assert.ok(r.capa <= 120, `miniatura com ${r.capa}px`);
+  assert.ok(r.altura <= 160, `cartão com ${r.altura}px`);
+});
+
+test("projeto de app vertical mostra a tela inteira na capa, sem cortar", async () => {
+  const { page, contexto } = await abrir("/");
+  const ajuste = await page.locator(".card", { hasText: "Círculos" }).locator(".card-capa img").first().evaluate((i) => getComputedStyle(i).objectFit);
+  await contexto.close();
+  assert.equal(ajuste, "contain");
 });
 
 test('certificados: mostra 4 e o botão "Ver todos" revela o resto', async () => {
@@ -747,17 +861,19 @@ test("trajetória ano a ano fica recolhida; títulos de seção têm uma cor só
   assert.deepEqual(r, { recolhida: true, duasCores: 0 });
 });
 
-test("entrada ao rolar só nos destaques e nos contadores; sem barra de progresso", async () => {
+test("entrada ao rolar só no texto da Yank e nos contadores; o HTML não esconde nada sem JavaScript", async () => {
   const { page, contexto } = await abrir("/");
   const r = await page.evaluate(() => ({
-    outros: [...document.querySelectorAll(".reveal")].filter((e) => !e.matches(".feat, .stat")).length,
+    outros: [...document.querySelectorAll(".reveal")].filter((e) => !e.matches(".yank .linha, .stat")).length,
     total: document.querySelectorAll(".reveal").length,
     barra: document.querySelectorAll(".progress").length,
   }));
   await contexto.close();
+  const html = readFileSync(join(RAIZ, "index.html"), "utf8");
   assert.equal(r.outros, 0);
   assert.ok(r.total > 0);
   assert.equal(r.barra, 0);
+  assert.doesNotMatch(html, /class="[^"]*\breveal\b/, "a classe reveal só entra pelo JavaScript");
 });
 
 for (const caminho of ["index.html", "projetos/chronomundi.html"]) {
@@ -778,38 +894,16 @@ for (const caminho of ["index.html", "projetos/chronomundi.html"]) {
   });
 }
 
-test("stack: cada ferramenta tem categoria e descrição; o filtro mostra só a categoria", async () => {
-  const { page, contexto } = await abrir("/");
-  const visiveis = () => page.$$eval(".stack-card:not([hidden])", (l) => l.map((c) => c.dataset.cat));
-  const todos = await visiveis();
-  const semDescricao = await page.$$eval(".stack-card", (l) => l.filter((c) => !c.querySelector("p")?.textContent.trim()).length);
-  await page.click('[data-stack="dados"]');
-  const dados = await visiveis();
-  const pressionados = await page.$$eval('#stack-filters [aria-pressed="true"]', (l) => l.map((b) => b.dataset.stack));
-  await page.click('[data-stack="todas"]');
-  const deVolta = (await visiveis()).length;
-  await contexto.close();
-  assert.ok(todos.length >= 10);
-  assert.equal(semDescricao, 0);
-  assert.ok(dados.length > 0 && dados.every((c) => c === "dados"));
-  assert.deepEqual(pressionados, ["dados"]);
-  assert.equal(deVolta, todos.length);
-});
-
-test("projetos: filtro por área mostra só a área nos destaques e na lista; Todos volta tudo", async () => {
+test("projetos: filtro por área mostra só a área; Todos volta tudo", async () => {
   const { page, contexto } = await abrir("/");
   const visiveis = () =>
-    page.$$eval(".feat:not([hidden]), .project:not([hidden])", (l) =>
-      l.filter((e) => e.getClientRects().length).map((e) => e.dataset.area)
-    );
+    page.$$eval("#project-grid .card", (l) => l.filter((e) => !e.hidden && e.getClientRects().length).map((e) => e.dataset.area));
   const todos = await visiveis();
   await page.click('[data-area="jogos"]');
   const jogos = await visiveis();
   const pressionados = await page.$$eval('#project-filters [aria-pressed="true"]', (l) => l.map((b) => b.dataset.area));
-  const largo = await page.$eval(".project:not([hidden])", (e) => e.dataset.area); // a lista segue visível
   await page.click('[data-area="mobile"]');
   const mobile = await visiveis();
-  const primeiroLargo = await page.$$eval(".feat:not([hidden])", (l) => l[0].getBoundingClientRect().width > l[1].getBoundingClientRect().width * 1.8);
   await page.click('[data-area="todos"]');
   const deVolta = await visiveis();
   await contexto.close();
@@ -817,42 +911,25 @@ test("projetos: filtro por área mostra só a área nos destaques e na lista; To
   assert.ok(todos.every(Boolean), "todo projeto tem área");
   assert.equal(jogos.length, 5);
   assert.ok(jogos.every((a) => a === "jogos"));
-  assert.equal(largo, "jogos");
   assert.deepEqual(pressionados, ["jogos"]);
   assert.ok(mobile.length >= 2 && mobile.every((a) => a === "mobile"));
-  assert.ok(primeiroLargo, "o primeiro destaque visível ocupa a linha inteira");
   assert.deepEqual(deVolta, todos);
 });
 
-test("stack: Spring Boot aparece entre os frameworks", async () => {
-  const { page, contexto } = await abrir("/");
-  const cat = await page.$$eval(".stack-card", (l) => l.find((c) => c.querySelector("h3").textContent === "Spring Boot")?.dataset.cat);
-  const faixa = await page.$eval(".marquee-track", (t) => t.textContent.includes("Spring Boot"));
-  await contexto.close();
-  assert.equal(cat, "frameworks");
-  assert.ok(faixa);
-});
-
-test("sobre: texto do João e link para a experiência", async () => {
-  const { page, contexto } = await abrir("/");
-  const r = await page.$eval("#sobre", (s) => ({ texto: s.textContent, link: !!s.querySelector('a[href="#experiencia"]') }));
-  await contexto.close();
-  assert.match(r.texto, /Yank Solutions/);
-  assert.match(r.texto, /UNISAGRADO/);
-  assert.ok(r.link);
-});
-
-test("menu: numa seção sem link (Ferramentas) nenhuma outra fica marcada", async () => {
+test("menu: marca a cena em que o visitante está", async () => {
   const { page, contexto } = await abrir("/");
   await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
   const marcados = async (id) => {
-    await page.evaluate((i) => document.getElementById(i).scrollIntoView(), id);
+    await page.evaluate((i) => {
+      const s = document.getElementById(i);
+      scrollTo(0, s.getBoundingClientRect().top + scrollY + Math.min(s.offsetHeight / 2, innerHeight));
+    }, id);
     await page.waitForTimeout(500);
     return page.$$eval(".nav-links a.active", (l) => l.map((a) => a.textContent));
   };
-  const certificados = await marcados("certificados");
-  const ferramentas = await marcados("ferramentas");
+  const fintrack = await marcados("fintrack");
+  const formacao = await marcados("formacao");
   await contexto.close();
-  assert.deepEqual(certificados, ["Certificados"]);
-  assert.deepEqual(ferramentas, []);
+  assert.deepEqual(fintrack, ["Como eu construo"]);
+  assert.deepEqual(formacao, ["Formação"]);
 });
