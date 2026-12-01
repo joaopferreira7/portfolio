@@ -4,6 +4,7 @@
 // Campos de um projeto:
 //   id        nome curto sem espaço/acento (vira projeto.html?id=...)
 //   featured  true = aparece em "Projetos em destaque"
+//   area      filtro da página inicial: web, ia, mobile ou jogos
 //   name, kind, tags, color, initials
 //   problem / did / result   → página do projeto (formato problema → o que fiz → resultado)
 //   resumo                   → uma ou duas linhas no destaque da página inicial (sem ele, usa desc ou problem)
@@ -24,6 +25,7 @@ const P = "img/projetos";
 const projectsData = [
   {
     id: "meu-bolso",
+    area: "web",
     featured: true,
     name: "Meu Bolso",
     kind: "Web full stack · projeto pessoal · no ar",
@@ -56,6 +58,7 @@ const projectsData = [
   },
   {
     id: "fintrack",
+    area: "web",
     featured: true,
     name: "FinTrack",
     kind: "Back-end · projeto pessoal",
@@ -78,6 +81,7 @@ const projectsData = [
   },
   {
     id: "circulos",
+    area: "mobile",
     featured: true,
     name: "Círculos",
     kind: "App mobile + API · projeto pessoal · em desenvolvimento",
@@ -109,6 +113,7 @@ const projectsData = [
   },
   {
     id: "autoleitura",
+    area: "ia",
     featured: true,
     name: "AutoLeitura",
     kind: "Visão computacional · equipe de 5",
@@ -138,6 +143,7 @@ const projectsData = [
   },
   {
     id: "jornada-do-bem",
+    area: "mobile",
     featured: true,
     name: "Jornada do Bem",
     kind: "Jogo mobile · equipe de 5 · publicado na Play Store",
@@ -178,6 +184,7 @@ const projectsData = [
   },
   {
     id: "conta-ate-cem",
+    area: "jogos",
     name: "Conta Até Cem",
     kind: "Jogo 2D · projeto pessoal · em desenvolvimento",
     desc: "Jogo 2D de suspense em Unity: 100 devedores de um banco digital disputam brincadeiras infantis brasileiras, e quem falha é eliminado.",
@@ -202,6 +209,7 @@ const projectsData = [
   },
   {
     id: "feedback-radar",
+    area: "ia",
     name: "Feedback Radar",
     kind: "IA generativa · projeto acadêmico",
     desc: "Classifica avaliações de clientes com IA generativa e gera um painel e uma lista de prioridades de melhoria para pequenos negócios.",
@@ -229,6 +237,7 @@ const projectsData = [
   },
   {
     id: "ecos-de-aldenor",
+    area: "jogos",
     name: "Ecos de Aldenor",
     kind: "Jogo 2D · equipe de 5",
     problem: "Jogo de plataforma em que um explorador chega à vila abandonada de Aldenor em busca de um artefato protegido por uma antiga guardiã.",
@@ -251,6 +260,7 @@ const projectsData = [
   },
   {
     id: "chronomundi",
+    area: "jogos",
     name: "ChronoMundi",
     kind: "Realidade virtual · equipe",
     desc: "Museu virtual em VR feito na Unity. Fiz os personagens acompanhantes, o sistema de artefatos por sala e o suporte a VR no Android/Cardboard.",
@@ -290,6 +300,7 @@ const projectsData = [
   },
   {
     id: "protocolo-omega",
+    area: "jogos",
     name: "Protocolo Ômega",
     kind: "FPS · Unreal Engine 5 · equipe de 5",
     desc: "FPS sci-fi na Unreal Engine 5 feito em Blueprints: disparo por Line Trace, HUD em UMG, troca de câmera e robôs com Behavior Tree.",
@@ -323,6 +334,7 @@ const projectsData = [
   },
   {
     id: "lumi",
+    area: "jogos",
     name: "Lumi: Voo na Caverna",
     desc: "Jogo 2D em Unity inspirado em Flappy Bird: guie a vaga-lume Lumi por uma caverna de cristais.",
     tags: ["C#", "Unity", "2D"],
@@ -338,6 +350,7 @@ const projectsData = [
   },
   {
     id: "concilig-app",
+    area: "web",
     name: "Concilig App",
     desc: "Aplicação em C#/.NET entregue como solução do desafio técnico da Concilig.",
     tags: ["C#", ".NET"],

@@ -796,6 +796,43 @@ test("stack: cada ferramenta tem categoria e descrição; o filtro mostra só a 
   assert.equal(deVolta, todos.length);
 });
 
+test("projetos: filtro por área mostra só a área nos destaques e na lista; Todos volta tudo", async () => {
+  const { page, contexto } = await abrir("/");
+  const visiveis = () =>
+    page.$$eval(".feat:not([hidden]), .project:not([hidden])", (l) =>
+      l.filter((e) => e.getClientRects().length).map((e) => e.dataset.area)
+    );
+  const todos = await visiveis();
+  await page.click('[data-area="jogos"]');
+  const jogos = await visiveis();
+  const pressionados = await page.$$eval('#project-filters [aria-pressed="true"]', (l) => l.map((b) => b.dataset.area));
+  const largo = await page.$eval(".project:not([hidden])", (e) => e.dataset.area); // a lista segue visível
+  await page.click('[data-area="mobile"]');
+  const mobile = await visiveis();
+  const primeiroLargo = await page.$$eval(".feat:not([hidden])", (l) => l[0].getBoundingClientRect().width > l[1].getBoundingClientRect().width * 1.8);
+  await page.click('[data-area="todos"]');
+  const deVolta = await visiveis();
+  await contexto.close();
+  assert.equal(todos.length, 12);
+  assert.ok(todos.every(Boolean), "todo projeto tem área");
+  assert.equal(jogos.length, 5);
+  assert.ok(jogos.every((a) => a === "jogos"));
+  assert.equal(largo, "jogos");
+  assert.deepEqual(pressionados, ["jogos"]);
+  assert.ok(mobile.length >= 2 && mobile.every((a) => a === "mobile"));
+  assert.ok(primeiroLargo, "o primeiro destaque visível ocupa a linha inteira");
+  assert.deepEqual(deVolta, todos);
+});
+
+test("stack: Spring Boot aparece entre os frameworks", async () => {
+  const { page, contexto } = await abrir("/");
+  const cat = await page.$$eval(".stack-card", (l) => l.find((c) => c.querySelector("h3").textContent === "Spring Boot")?.dataset.cat);
+  const faixa = await page.$eval(".marquee-track", (t) => t.textContent.includes("Spring Boot"));
+  await contexto.close();
+  assert.equal(cat, "frameworks");
+  assert.ok(faixa);
+});
+
 test("sobre: texto do João e link para a experiência", async () => {
   const { page, contexto } = await abrir("/");
   const r = await page.$eval("#sobre", (s) => ({ texto: s.textContent, link: !!s.querySelector('a[href="#experiencia"]') }));
