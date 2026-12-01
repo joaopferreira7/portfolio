@@ -1,4 +1,4 @@
-// Menu recolhível do celular. O botão só aparece abaixo de 641 px (style.css).
+// Menu recolhível do celular e do tablet. O botão só aparece abaixo de 961 px (style.css).
 function iniciarMenu() {
   const botao = document.querySelector(".nav-toggle");
   const lista = document.getElementById("nav-links");

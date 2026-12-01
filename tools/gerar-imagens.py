@@ -89,10 +89,10 @@ def gerar_og(projeto, origem: Path, destino: Path):
         y = round((im.height - OG_H) * posicao_vertical(projeto))
         im = im.crop((x, y, x + OG_W, y + OG_H))
     desenho = ImageDraw.Draw(im)
-    desenho.rectangle([0, OG_H - OG_FAIXA, OG_W, OG_H], fill="#151312")
-    desenho.rectangle([0, OG_H - OG_FAIXA, 12, OG_H], fill="#f46c38")
+    desenho.rectangle([0, OG_H - OG_FAIXA, OG_W, OG_H], fill="#0e0e0e")
+    desenho.rectangle([0, OG_H - OG_FAIXA, 12, OG_H], fill="#b9ed36")
     desenho.text((48, OG_H - OG_FAIXA + 14), projeto["name"], font=fonte(56), fill="#ffffff")
-    desenho.text((50, OG_H - 34), "joaopferreira.vercel.app", font=fonte(22), fill="#9a9894")
+    desenho.text((50, OG_H - 34), "joaopferreira.vercel.app", font=fonte(22), fill="#8f9093")
     destino.parent.mkdir(parents=True, exist_ok=True)
     im.save(destino, "JPEG", quality=82, optimize=True, progressive=True)
 

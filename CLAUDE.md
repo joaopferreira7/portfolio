@@ -13,16 +13,16 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 ## Stack e princípios
 
 - HTML, CSS e JavaScript puros. **Sem build, sem framework, sem npm no site.** Abrir o `index.html` num servidor estático tem de bastar.
-- Um único tema escuro definido em variáveis no topo do `style.css` (`--bg`, `--surface`, `--line`, um **único** acento laranja `--accent` `#f46c38`). Fontes: Schibsted Grotesk (texto e títulos) e JetBrains Mono **só** para datas, horas e tags de tecnologia (Google Fonts).
-- Redesenho de 11/2026: topo em tela cheia (`.hero`: nome grande + baralho de capturas `.deck`), faixa de tecnologias em movimento (`.marquee`) e, no desktop, seções em duas colunas com título fixo. Não há mais cartão de perfil lateral. Sem eyebrows, sem glifos/emoji no lugar de ícones.
-- Movimento é parte do design, concentrado: entrada do topo, baralho que segue o mouse, destaques e contadores dos certificados entrando ao rolar (`.reveal`, só neles) e a transição da capa para a página do projeto. Tudo precisa respeitar `prefers-reduced-motion`. As capturas do baralho são escolhidas à mão no `index.html`. Alvos clicáveis não se deslocam no hover; animação contínua tem de poder ser pausada (botão "Pausar animações").
+- Um único tema escuro definido em variáveis no topo do `style.css` (`--bg` `#0e0e0e`, igual ao fundo da escultura do topo; `--surface`, `--line`; um **único** acento verde-limão `--accent` `#b9ed36`, com texto escuro por cima). Fontes: Manrope (texto e títulos, títulos em peso 500) e IBM Plex Mono para rótulos, datas, horas e tags (Google Fonts).
+- Visual de 12/2026, trazido do protótipo que o João fez na Lovable: menu no topo com a marca "jp." e o botão "Vamos conversar"; topo em tela cheia (`.hero`) com a escultura 3D `img/hero/escultura.webp` (decorativa, `alt=""`) atrás do nome; faixa "Ferramentas do meu dia a dia" (`.faixa` + `.marquee`); cada seção abre com rótulo numerado em mono (`.kicker`, "01 / Projetos selecionados") e título-frase grande (`.title`). Seções separadas por linhas, sem glifos/emoji no lugar de ícones.
+- Movimento é parte do design, concentrado: entrada do topo, escultura que flutua e acompanha o mouse de leve, destaques e contadores dos certificados entrando ao rolar (`.reveal`, só neles) e a transição da capa para a página do projeto. Tudo precisa respeitar `prefers-reduced-motion`. Alvos clicáveis não se deslocam no hover; animação contínua tem de poder ser pausada (botão "Pausar animações").
 - Conteúdo é **dado**, não HTML: projetos, formação e certificados ficam em `dados.js` e são renderizados por `script.js` / `projeto.html`.
 
 ## Estrutura
 
 | Arquivo | Papel |
 |---|---|
-| `index.html` | Página única, nesta ordem: Início, Projetos, Experiência (timeline), Formação (trajetória recolhida), Certificados (4 à vista + "Ver todos"), Ferramentas, Contato. Alvos de toque com pelo menos 40 px |
+| `index.html` | Página única, nesta ordem: Início, Projetos, Sobre ("Além do código"), Experiência (timeline), Formação (trajetória recolhida), Certificados (4 à vista + "Ver todos"), Ferramentas (Stack com categoria, descrição e filtro, dados em `toolsMain` no `script.js`), Contato. Alvos de toque com pelo menos 40 px. O menu recolhe abaixo de 961 px |
 | `projetos/<id>.html` | **Gerados** por `tools/gerar-paginas.mjs` a partir do `dados.js`: página de cada projeto com título, descrição, canonical e Open Graph próprios (vídeo, problema/o que fiz/resultado, "como foi feito", galeria). Nunca edite à mão |
 | `projeto.html` | Endereço antigo (`projeto.html?id=<id>`): redireciona para `projetos/<id>.html` (no ar, o `vercel.json` faz um 308 antes). Mostra "Projeto não encontrado" se o id não existir |
 | `menu.js` | Menu recolhível do celular (botão "Menu" abaixo de 641 px). Carregado em todas as páginas |

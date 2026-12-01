@@ -166,9 +166,9 @@ test("index: sem violações axe serious/critical", async () => {
 
 // ---------- Menu ----------
 
-const ITENS_MENU = ["Início", "Projetos", "Experiência", "Formação", "Certificados", "Contato"];
+const ITENS_MENU = ["Início", "Projetos", "Sobre", "Experiência", "Formação", "Certificados", "Vamos conversar"];
 
-test("desktop: botão Menu oculto e os 6 links visíveis", async () => {
+test("desktop: botão Menu oculto e os 7 links visíveis", async () => {
   const { page, contexto } = await abrir("index.html");
   const botaoVisivel = await page.locator(".nav-toggle").isVisible();
   const visiveis = await page.locator(".nav-links a").evaluateAll((l) =>
@@ -502,19 +502,36 @@ test("vercel.json: /projeto?id= redireciona (308) só os ids que têm página; o
   assert.deepEqual([...semPag, "inexistente"].filter(casa), [], "ids sem página redirecionados para uma 404");
 });
 
-test("topo: as capturas do baralho levam a páginas de projeto que existem", async () => {
+test("topo: a escultura carrega, é decorativa e tem versão menor para o celular", async () => {
   const { page, contexto } = await abrir("/");
-  const links = await page.locator(".deck-card").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
-  assert.equal(links.length, 3);
-  for (const href of links) assert.ok(existsSync(join(RAIZ, href)), href);
+  const arte = await page.$eval(".hero-art", (i) => i.decode().then(() => ({ alt: i.alt, largura: i.naturalWidth, srcset: i.srcset })));
   await contexto.close();
+  assert.equal(arte.alt, "");
+  assert.ok(arte.largura > 0);
+  assert.match(arte.srcset, /escultura-800\.webp 800w/);
+});
+
+test("visual: acento verde-limão, Manrope no texto e IBM Plex Mono nos rótulos", async () => {
+  const { page, contexto } = await abrir("/");
+  const r = await page.evaluate(() => ({
+    acento: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
+    texto: getComputedStyle(document.body).fontFamily,
+    rotulo: getComputedStyle(document.querySelector(".kicker")).fontFamily,
+    rotulos: document.querySelectorAll("main > .section .kicker").length,
+    secoes: document.querySelectorAll("main > .section").length,
+  }));
+  await contexto.close();
+  assert.equal(r.acento, "#b9ed36");
+  assert.match(r.texto, /^Manrope/);
+  assert.match(r.rotulo, /^"IBM Plex Mono"/);
+  assert.equal(r.rotulos, r.secoes, "cada seção tem o rótulo numerado");
 });
 
 test("movimento reduzido: nada anima e o conteúdo fica visível", async () => {
   const { page, contexto } = await abrir("/");
   await page.emulateMedia({ reducedMotion: "reduce" });
   const r = await page.evaluate(() => ({
-    animando: [".marquee-track", ".deck-card", ".hero-name .ln > span"].filter(
+    animando: [".marquee-track", ".hero-art", ".hero-name .ln > span"].filter(
       (s) => getComputedStyle(document.querySelector(s)).animationName !== "none"
     ),
     ocultos: [...document.querySelectorAll(".reveal")].filter((e) => getComputedStyle(e).opacity !== "1").length,
@@ -604,7 +621,7 @@ test("há um botão para pausar as animações contínuas", async () => {
   const estado = () =>
     page.evaluate(() => ({
       faixa: getComputedStyle(document.querySelector(".marquee-track")).animationPlayState,
-      baralho: getComputedStyle(document.querySelector(".deck-card")).animationPlayState,
+      arte: getComputedStyle(document.querySelector(".hero-art")).animationPlayState,
       pressionado: document.getElementById("motion-toggle").getAttribute("aria-pressed"),
     }));
   await page.mouse.move(5, 5);
@@ -616,21 +633,15 @@ test("há um botão para pausar as animações contínuas", async () => {
   assert.equal(antes.faixa, "running");
   assert.equal(antes.pressionado, "false");
   assert.equal(depois.faixa, "paused");
-  assert.equal(depois.baralho.split(", ").at(-1), "paused"); // a flutuação para; a entrada termina
+  assert.equal(depois.arte.split(", ").at(-1), "paused"); // a flutuação para; a entrada termina
   assert.equal(depois.pressionado, "true");
 });
 
-test("baralho do topo: o foco do teclado traz a captura para a frente", async () => {
+test("topo: botões para projetos, contato e CV", async () => {
   const { page, contexto } = await abrir("index.html");
-  await page.focus(".social a:last-child");
-  await page.keyboard.press("Tab");
-  const z = await page.evaluate(() => ({
-    classe: document.activeElement.className,
-    z: getComputedStyle(document.activeElement).zIndex,
-  }));
+  const hrefs = await page.$$eval(".hero .cta a", (l) => l.map((a) => a.getAttribute("href")));
   await contexto.close();
-  assert.equal(z.classe, "deck-card");
-  assert.equal(z.z, "5");
+  assert.deepEqual(hrefs, ["#projetos", "#contato", "cv-joao-pedro-ferreira.pdf"]);
 });
 
 test("passar o mouse num projeto com vídeo toca uma prévia muda; sair remove", async () => {
@@ -667,7 +678,7 @@ test("início: projetos vêm antes da experiência", async () => {
   const { page, contexto } = await abrir("/");
   const secoes = await page.$$eval("main > section", (l) => l.map((s) => s.id));
   await contexto.close();
-  assert.deepEqual(secoes, ["inicio", "projetos", "experiencia", "formacao", "certificados", "ferramentas", "contato"]);
+  assert.deepEqual(secoes, ["inicio", "projetos", "sobre", "experiencia", "formacao", "certificados", "ferramentas", "contato"]);
 });
 
 test("destaques: imagem primeiro, sem caixa, com texto de até duas linhas; o primeiro é maior", async () => {
@@ -767,19 +778,31 @@ for (const caminho of ["index.html", "projetos/chronomundi.html"]) {
   });
 }
 
-test("pressionar uma captura do topo dá retorno visual (toque)", async () => {
+test("stack: cada ferramenta tem categoria e descrição; o filtro mostra só a categoria", async () => {
   const { page, contexto } = await abrir("/");
-  await page.waitForTimeout(2200); // entrada do baralho
-  const caixa = await page.locator(".deck-card").nth(2).boundingBox();
-  await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(1200);
-  const escala = await page
-    .locator(".deck-card img")
-    .nth(2)
-    .evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a);
+  const visiveis = () => page.$$eval(".stack-card:not([hidden])", (l) => l.map((c) => c.dataset.cat));
+  const todos = await visiveis();
+  const semDescricao = await page.$$eval(".stack-card", (l) => l.filter((c) => !c.querySelector("p")?.textContent.trim()).length);
+  await page.click('[data-stack="dados"]');
+  const dados = await visiveis();
+  const pressionados = await page.$$eval('#stack-filters [aria-pressed="true"]', (l) => l.map((b) => b.dataset.stack));
+  await page.click('[data-stack="todas"]');
+  const deVolta = (await visiveis()).length;
   await contexto.close();
-  assert.ok(escala < 1, `escala ${escala}`);
+  assert.ok(todos.length >= 10);
+  assert.equal(semDescricao, 0);
+  assert.ok(dados.length > 0 && dados.every((c) => c === "dados"));
+  assert.deepEqual(pressionados, ["dados"]);
+  assert.equal(deVolta, todos.length);
+});
+
+test("sobre: texto do João e link para a experiência", async () => {
+  const { page, contexto } = await abrir("/");
+  const r = await page.$eval("#sobre", (s) => ({ texto: s.textContent, link: !!s.querySelector('a[href="#experiencia"]') }));
+  await contexto.close();
+  assert.match(r.texto, /Yank Solutions/);
+  assert.match(r.texto, /UNISAGRADO/);
+  assert.ok(r.link);
 });
 
 test("menu: numa seção sem link (Ferramentas) nenhuma outra fica marcada", async () => {

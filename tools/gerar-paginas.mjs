@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const URL_SITE = "https://joaopferreira.vercel.app";
-export const VERSAO = "2026-11-30f";
+export const VERSAO = "2026-12-01a";
 const AVISO = "<!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->";
 
 /** Lê dados.js exatamente como o navegador (sem módulos). */
@@ -32,20 +32,24 @@ export function descricaoCurta(p, limite = 155) {
   return corte.slice(0, corte.lastIndexOf(" ")).replace(/[\s,.;:—-]+$/, "") + "…";
 }
 
+/** Mesmo menu da página inicial; o último item é o botão "Vamos conversar". */
+const ITENS_MENU = [
+  ["inicio", "Início"],
+  ["projetos", "Projetos"],
+  ["sobre", "Sobre"],
+  ["experiencia", "Experiência"],
+  ["formacao", "Formação"],
+  ["certificados", "Certificados"],
+  ["contato", "Vamos conversar"],
+];
+const classeMenu = (id) => (id === "projetos" ? ' class="active"' : id === "contato" ? ' class="nav-cta"' : "");
+
 function nav() {
-  const itens = [
-    ["inicio", "Início"],
-    ["projetos", "Projetos"],
-    ["experiencia", "Experiência"],
-    ["formacao", "Formação"],
-    ["certificados", "Certificados"],
-    ["contato", "Contato"],
-  ];
   return `  <nav class="nav" aria-label="Principal">
-    <a class="nav-brand" href="../#inicio">João Pedro Ferreira</a>
+    <a class="nav-brand" href="../#inicio">jp<span class="ponto">.</span><span class="sr">João Pedro Ferreira</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
-${itens.map(([id, nome]) => `      <a href="../#${id}"${id === "projetos" ? ' class="active"' : ""}>${nome}</a>`).join("\n")}
+${ITENS_MENU.map(([id, nome]) => `      <a href="../#${id}"${classeMenu(id)}>${nome}</a>`).join("\n")}
     </div>
   </nav>`;
 }
@@ -155,7 +159,7 @@ ${AVISO}
   <link rel="icon" href="https://github.com/joaopferreira7.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css?v=${VERSAO}" />
 </head>
 <body>
@@ -232,7 +236,8 @@ function main(conferir) {
   const divergentes = [];
   for (const [rel, conteudo] of Object.entries(arquivos)) {
     const destino = join(RAIZ, rel);
-    const atual = existsSync(destino) ? readFileSync(destino, "utf8") : null;
+    // No Windows o git pode trazer os arquivos com CRLF (core.autocrlf): compara sem o \r.
+    const atual = existsSync(destino) ? readFileSync(destino, "utf8").replace(/\r\n/g, "\n") : null;
     if (atual === conteudo) continue;
     if (conferir) {
       divergentes.push(rel);
