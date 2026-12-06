@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const URL_SITE = "https://joaopferreira.vercel.app";
-export const VERSAO = "2026-12-01e";
+export const VERSAO = "2026-12-06a";
 const AVISO = "<!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->";
 
 /** Lê dados.js exatamente como o navegador (sem módulos). */
@@ -123,6 +123,38 @@ function proximoProjeto(p, { projectsData, hasPage }) {
     </a>`;
 }
 
+/**
+ * JSON-LD da página do projeto: trilha (Início › Projetos › projeto) e a própria página.
+ * Não afirma autoria: vários projetos são em equipe (regra 1 do CLAUDE.md).
+ */
+function jsonLd(p, url, descricao, imagem) {
+  const dados = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Início", item: `${URL_SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Projetos", item: `${URL_SITE}/#projetos` },
+          { "@type": "ListItem", position: 3, name: p.name, item: url },
+        ],
+      },
+      {
+        "@type": "WebPage",
+        name: p.name,
+        url,
+        description: descricao,
+        image: imagem,
+        inLanguage: "pt-BR",
+        isPartOf: { "@type": "WebSite", name: "João Pedro Ferreira", url: `${URL_SITE}/` },
+        about: { "@type": "CreativeWork", name: p.name, keywords: p.tags.join(", ") },
+      },
+    ],
+  };
+  // "<" escapado: nenhum texto de dados.js consegue fechar o <script> antes da hora.
+  return JSON.stringify(dados, null, 2).replace(/</g, "\\u003c").replace(/^/gm, "  ");
+}
+
 export function renderizarPagina(p, dados) {
   const { GITHUB } = dados;
   const titulo = `${p.name} — João Pedro Ferreira`;
@@ -154,16 +186,21 @@ ${AVISO}
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="https://github.com/joaopferreira7.png" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <script type="application/ld+json">
+${jsonLd(p, url, descricao, imagem)}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css?v=${VERSAO}" />
 </head>
 <body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 ${nav()}
 
-  <main class="page">
+  <main class="page" id="conteudo">
     <a class="back" href="../#projetos">← Voltar para projetos</a>
     ${p.kind ? `<p class="page-kind">${esc(p.kind)}</p>` : ""}
     <h1 class="title">${esc(p.name)}</h1>${lead}

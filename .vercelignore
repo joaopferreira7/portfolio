@@ -1,3 +1,10 @@
 # Fica no repositório, mas não vai para o site no ar.
+# Arquivos internos (guias, ferramentas, testes, planos) não são públicos.
 BRIEF.md
+CLAUDE.md
+README.md
 .claude
+.omc
+tools
+tests
+docs
