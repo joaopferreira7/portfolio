@@ -14,7 +14,8 @@
 //   links     [{ label, url }] botões extras (opcional)
 //   image     capa do card (opcional; sem ela aparece o gradiente com as iniciais)
 //   gallery   capturas de tela da página do projeto (opcional)
-//   video     { src, poster, vertical, caption } (opcional)
+//   video     { src, preview, poster, vertical, caption } (opcional). "preview" = clipe curto (até 1,5 MB, sem áudio)
+//             que toca ao passar o mouse no cartão; sem ele, o vídeo completo "src" é baixado na prévia.
 // Projetos com gallery ou video ganham página própria; os outros abrem direto no GitHub.
 
 const GITHUB = "https://github.com/joaopferreira7";
@@ -297,6 +298,7 @@ const projectsData = [
     ],
     video: {
       src: `${P}/chronomundi/demo.mp4`,
+      preview: `${P}/chronomundi/demo-previa.mp4`,
       poster: `${P}/chronomundi/capa-video.webp`,
       caption: "Demonstração: tela inicial, hub do museu com os portais e a exploração das três eras.",
     },

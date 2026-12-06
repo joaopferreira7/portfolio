@@ -2,7 +2,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
@@ -480,7 +480,7 @@ test("todas as páginas usam a mesma versão ?v= nos arquivos locais de CSS/JS",
   const versoes = new Set();
   for (const pagina of paginas) {
     const html = readFileSync(join(RAIZ, pagina), "utf8");
-    for (const m of html.matchAll(/(?:href|src)="[^"]*?(?:style\.css|dados\.js|script\.js|menu\.js|galeria\.js)\?v=([^"]+)"/g)) versoes.add(m[1]);
+    for (const m of html.matchAll(/(?:href|src)="[^"]*?(?:style\.css|dados\.js|script\.js|menu\.js|galeria\.js|projeto\.js)\?v=([^"]+)"/g)) versoes.add(m[1]);
   }
   assert.equal(versoes.size, 1, [...versoes].join(", "));
 });
@@ -932,4 +932,241 @@ test("menu: marca a cena em que o visitante está", async () => {
   await contexto.close();
   assert.deepEqual(fintrack, ["Como eu construo"]);
   assert.deepEqual(formacao, ["Formação"]);
+});
+
+// ---------- Endurecimento, desempenho e SEO (12/2026) ----------
+
+const lerJson = (arq) => JSON.parse(readFileSync(join(RAIZ, arq), "utf8"));
+const todasAsPaginas = () => ["index.html", "projeto.html", "404.html", ...comPagina().map((p) => `projetos/${p.id}.html`)];
+const regrasDeSeguranca = () =>
+  lerJson("vercel.json").headers.filter((h) => h.headers.some((x) => ["X-Content-Type-Options", "Content-Security-Policy"].includes(x.key)));
+const cabecalhos = () => Object.fromEntries(regrasDeSeguranca().flatMap((h) => h.headers.map((x) => [x.key, x.value])));
+/** Casa um caminho com o "source" do vercel.json (só "(.*)" e lookahead negativo, o que usamos aqui). */
+const casaSource = (source, caminho) => new RegExp("^" + source.replaceAll("\\\\", "\\") + "$").test(caminho);
+
+test(".vercelignore deixa fora do site os arquivos internos (CLAUDE.md, README.md, BRIEF.md, tools, tests, docs)", () => {
+  const linhas = readFileSync(join(RAIZ, ".vercelignore"), "utf8").split(/\r?\n/).map((l) => l.trim().replace(/\/$/, ""));
+  for (const f of ["CLAUDE.md", "README.md", "BRIEF.md", "tools", "tests", "docs"]) assert.ok(linhas.includes(f), "falta " + f);
+  for (const f of ["index.html", "style.css", "script.js", "dados.js", "projetos", "img"]) assert.ok(!linhas.includes(f), f + " é do site");
+});
+
+test("vercel.json: cabeçalhos de segurança em todas as páginas e CSP restrita (fora do PDF do currículo)", () => {
+  const h = cabecalhos();
+  assert.equal(h["X-Content-Type-Options"], "nosniff");
+  assert.equal(h["Referrer-Policy"], "strict-origin-when-cross-origin");
+  assert.match(h["Permissions-Policy"], /camera=\(\)/);
+  assert.equal(h["X-Frame-Options"], "DENY");
+  const csp = h["Content-Security-Policy"];
+  assert.ok(csp, "sem CSP");
+  for (const d of ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'"]) {
+    assert.ok(csp.includes(d), "CSP sem " + d);
+  }
+  assert.ok(!/unsafe-inline/.test(csp.replace("style-src-attr 'unsafe-inline'", "")), "unsafe-inline só em style-src-attr");
+  assert.ok(!/unsafe-eval/.test(csp));
+  for (const host of ["https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://formsubmit.co"]) assert.ok(csp.includes(host), "CSP sem " + host);
+  assert.ok(!/jsdelivr|github\.com/.test(csp), "ícones e favicon são locais: a CSP não precisa liberar CDN nem GitHub");
+  const regraCsp = regrasDeSeguranca().find((x) => x.headers.some((y) => y.key === "Content-Security-Policy"));
+  assert.equal(casaSource(regraCsp.source, "/"), true);
+  assert.equal(casaSource(regraCsp.source, "/projetos/fintrack"), true);
+  assert.equal(casaSource(regraCsp.source, "/cv-joao-pedro-ferreira.pdf"), false, "o leitor de PDF do Chrome não se dá bem com CSP");
+});
+
+test("vercel.json: imagens e vídeos ficam em cache por um dia (com revalidação em segundo plano)", () => {
+  const regra = lerJson("vercel.json").headers.find((x) => x.source === "/img/(.*)");
+  assert.ok(regra, "sem regra para /img/");
+  const cc = regra.headers.find((x) => x.key === "Cache-Control").value;
+  assert.match(cc, /max-age=86400/);
+  assert.match(cc, /stale-while-revalidate/);
+});
+
+test("nenhuma página tem script inline (a CSP bloquearia); só o JSON-LD, que não executa", () => {
+  const ruins = [];
+  for (const pagina of todasAsPaginas()) {
+    const html = readFileSync(join(RAIZ, pagina), "utf8");
+    for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
+      if (!/\bsrc=/.test(m[1]) && !/application\/ld\+json/.test(m[1])) ruins.push(pagina);
+    }
+    if (/\son\w+=/.test(html)) ruins.push(pagina + " (manipulador on…=)");
+  }
+  assert.deepEqual(ruins, []);
+});
+
+/** Abre a página servindo, de verdade, a CSP do vercel.json; devolve as violações que o navegador registrar. */
+async function abrirComCsp(caminho, { celular = false } = {}) {
+  const csp = cabecalhos()["Content-Security-Policy"];
+  const contexto = await navegador.newContext(celular ? CELULAR : DESKTOP);
+  const page = await contexto.newPage();
+  const violacoes = [];
+  await page.exposeFunction("__violacao", (v) => violacoes.push(v));
+  await page.addInitScript(() =>
+    document.addEventListener("securitypolicyviolation", (e) => window.__violacao(e.violatedDirective + " ← " + e.blockedURI))
+  );
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.route(/^https?:\/\/127\.0\.0\.1/, async (r) => {
+    try {
+      const resp = await r.fetch();
+      await r.fulfill({ response: resp, headers: { ...resp.headers(), "content-security-policy": csp } });
+    } catch {
+      // a página fechou com a requisição em andamento: nada a servir
+    }
+  });
+  await page.goto(servidor.url + "/" + caminho.replace(/^\//, ""), { waitUntil: "load" });
+  return { page, contexto, violacoes };
+}
+
+test("CSP real: a página inicial funciona inteira (ícones, cartões, certificado, prévia de vídeo) sem violações", async () => {
+  const { page, contexto, violacoes } = await abrirComCsp("index.html");
+  await revelarTudo(page);
+  await page.locator(".cert").first().click();
+  await page.waitForSelector("#cert-box[open]");
+  await page.click("#cert-box-close");
+  await page.locator("[data-video]").first().hover();
+  await page.waitForTimeout(300);
+  await contexto.close();
+  assert.deepEqual(violacoes, []);
+});
+
+test("CSP real: página de projeto (galeria), 404 e o endereço antigo projeto.html?id= sem violações", async () => {
+  const todas = [];
+  for (const [caminho, depois] of [
+    ["projetos/chronomundi.html", async (page) => { await page.locator(".gallery button").first().click(); await page.waitForSelector("#lightbox[open]"); }],
+    ["404.html", async () => {}],
+    ["projeto.html?id=chronomundi", async (page) => { await page.waitForURL(/projetos\/chronomundi/); }],
+  ]) {
+    const { page, contexto, violacoes } = await abrirComCsp(caminho);
+    await depois(page);
+    await contexto.close();
+    todas.push(...violacoes.map((v) => caminho + ": " + v));
+  }
+  assert.deepEqual(todas, []);
+});
+
+test('skip link: o primeiro Tab leva a "Pular para o conteúdo", visível, e o alvo existe (início, projeto, 404)', async () => {
+  for (const caminho of ["index.html", "projetos/chronomundi.html", "404.html"]) {
+    const { page, contexto } = await abrir(caminho);
+    await page.keyboard.press("Tab");
+    const r = await page.evaluate(() => {
+      const a = document.activeElement;
+      const box = a.getBoundingClientRect();
+      const alvo = a.getAttribute("href")?.startsWith("#") ? document.querySelector(a.getAttribute("href")) : null;
+      return { texto: a.textContent.trim(), visivel: box.width > 20 && box.height > 10 && box.top >= 0 && box.left >= 0, alvo: alvo?.tagName ?? null };
+    });
+    await contexto.close();
+    assert.equal(r.texto, "Pular para o conteúdo", caminho);
+    assert.equal(r.visivel, true, caminho + ": o link tem de aparecer ao receber o foco");
+    assert.equal(r.alvo, "MAIN", caminho);
+  }
+});
+
+test("formulário: autocomplete em nome e e-mail; campo-isca _honey fora do alcance de pessoas e enviado junto", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const campos = await page.evaluate(() => ({
+    nome: document.querySelector('input[name="nome"]').autocomplete,
+    email: document.querySelector('input[name="email"]').autocomplete,
+    isca: (() => {
+      const i = document.querySelector('input[name="_honey"]');
+      if (!i) return null;
+      const b = i.getBoundingClientRect();
+      return { tab: i.tabIndex, auto: i.autocomplete, escondido: !!i.closest('[aria-hidden="true"]'), foraDaTela: b.right <= 0 || b.left >= innerWidth || b.width <= 1 };
+    })(),
+  }));
+  assert.equal(campos.nome, "name");
+  assert.equal(campos.email, "email");
+  assert.ok(campos.isca, "sem campo _honey");
+  assert.equal(campos.isca.tab, -1);
+  assert.equal(campos.isca.auto, "off");
+  assert.equal(campos.isca.escondido, true);
+  assert.equal(campos.isca.foraDaTela, true);
+  let corpo = null;
+  await page.route("https://formsubmit.co/**", (r) => {
+    corpo = JSON.parse(r.request().postData());
+    r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: "true" }) });
+  });
+  await page.fill('input[name="nome"]', "Recrutadora Teste");
+  await page.fill('input[name="email"]', "teste@example.com");
+  await page.fill('textarea[name="mensagem"]', "Olá");
+  await page.click("#contact-form button[type=submit]");
+  await page.waitForFunction(() => !document.querySelector("#contact-form button").disabled);
+  await contexto.close();
+  assert.ok(corpo && "_honey" in corpo, "o envio leva o _honey");
+  assert.equal(corpo._honey, "");
+});
+
+test("formulário: se um robô preenche o campo-isca, nada é enviado", async () => {
+  const { page, contexto } = await abrir("index.html");
+  let chamadas = 0;
+  await page.route("https://formsubmit.co/**", (r) => { chamadas++; r.fulfill({ status: 200, contentType: "application/json", body: '{"success":"true"}' }); });
+  await page.fill('input[name="nome"]', "Robô");
+  await page.fill('input[name="email"]', "robo@example.com");
+  await page.fill('textarea[name="mensagem"]', "spam");
+  await page.evaluate(() => (document.querySelector('input[name="_honey"]').value = "http://spam.example"));
+  await page.click("#contact-form button[type=submit]");
+  await page.waitForTimeout(400);
+  await contexto.close();
+  assert.equal(chamadas, 0);
+});
+
+test("favicon e apple-touch-icon são arquivos do próprio site (nada do GitHub), em todas as páginas", () => {
+  const problemas = [];
+  for (const pagina of todasAsPaginas()) {
+    const html = readFileSync(join(RAIZ, pagina), "utf8");
+    const icones = [...html.matchAll(/<link rel="(icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)];
+    if (!icones.some((m) => m[1] === "icon")) problemas.push(pagina + ": sem rel=icon");
+    if (!icones.some((m) => m[1] === "apple-touch-icon")) problemas.push(pagina + ": sem apple-touch-icon");
+    for (const [, , href] of icones) {
+      if (/^https?:/.test(href)) { problemas.push(pagina + ": ícone externo " + href); continue; }
+      const arquivo = href.startsWith("/") ? join(RAIZ, href) : resolve(RAIZ, dirname(pagina), href);
+      if (!existsSync(arquivo)) problemas.push(pagina + ": falta " + href);
+    }
+  }
+  assert.deepEqual(problemas, []);
+  const png = readFileSync(join(RAIZ, "apple-touch-icon.png"));
+  assert.equal(png.readUInt32BE(16), 180);
+  assert.equal(png.readUInt32BE(20), 180);
+});
+
+test("ferramentas: todos os ícones são arquivos do site e carregam (sem CDN)", async () => {
+  assert.ok(!/cdn\.jsdelivr\.net/.test(readFileSync(join(RAIZ, "script.js"), "utf8")), "script.js ainda usa o jsDelivr");
+  const { page, contexto } = await abrir("index.html");
+  await page.evaluate(() => document.querySelectorAll("#stack img").forEach((i) => (i.loading = "eager")));
+  await page.waitForTimeout(500);
+  const r = await page.$$eval("#stack img", (l) => l.map((i) => ({ src: i.src, ok: i.complete && i.naturalWidth > 0 })));
+  await contexto.close();
+  assert.ok(r.length >= 10);
+  assert.deepEqual(r.filter((i) => !i.ok || !i.src.startsWith(servidor.url)), []);
+});
+
+test("a prévia que toca ao passar o mouse pesa até 1,5 MB (o vídeo completo fica para a página do projeto)", () => {
+  const grandes = [];
+  for (const p of dadosDoSite().filter((x) => x.video)) {
+    const arq = p.video.preview || p.video.src;
+    const kb = statSync(join(RAIZ, arq)).size / 1024;
+    if (kb > 1536) grandes.push(`${p.id}: ${arq} tem ${Math.round(kb)} KB`);
+  }
+  assert.deepEqual(grandes, []);
+});
+
+test("SEO: a descrição da página inicial cabe nos resultados de busca (70 a 160 caracteres)", async () => {
+  const { page, contexto } = await abrir("index.html", { javaScript: false });
+  const d = await page.$eval('meta[name="description"]', (m) => m.content);
+  await contexto.close();
+  assert.ok(d.length >= 70 && d.length <= 160, d.length + " caracteres: " + d);
+});
+
+test("SEO: cada página de projeto tem JSON-LD com trilha (Início › Projetos › nome) e a página, sem afirmar autoria", async () => {
+  const problemas = [];
+  for (const p of comPagina()) {
+    const { page, contexto } = await abrir("projetos/" + p.id + ".html", { javaScript: false });
+    const blocos = await page.$$eval('script[type="application/ld+json"]', (l) => l.map((s) => s.textContent));
+    await contexto.close();
+    if (blocos.length !== 1) { problemas.push(p.id + ": " + blocos.length + " blocos"); continue; }
+    const g = JSON.parse(blocos[0])["@graph"] || [];
+    const trilha = g.find((x) => x["@type"] === "BreadcrumbList");
+    const obra = g.find((x) => x["@type"] === "WebPage");
+    if (trilha?.itemListElement?.length !== 3) problemas.push(p.id + ": trilha");
+    else if (trilha.itemListElement[2].name !== p.name || trilha.itemListElement[2].item !== URL_SITE + "/projetos/" + p.id) problemas.push(p.id + ": último item da trilha");
+    if (!obra || obra.name !== p.name || obra.url !== URL_SITE + "/projetos/" + p.id || obra.isPartOf?.name !== "João Pedro Ferreira" || obra.about?.name !== p.name) problemas.push(p.id + ": página");
+    if (blocos[0].includes('"author"') || blocos[0].includes('"creator"')) problemas.push(p.id + ": não afirme autoria (projetos em equipe)");
+  }
+  assert.deepEqual(problemas, []);
 });

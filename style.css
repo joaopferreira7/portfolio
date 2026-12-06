@@ -39,6 +39,22 @@ a { color: inherit; }
 img { display: block; max-width: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ponto { color: var(--accent); }
+/* Link "Pular para o conteúdo": só aparece quando recebe o foco do teclado. */
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+/* Campo-isca do formulário contra robôs: fora da tela, sem ocupar espaço. */
+.isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* ---------- Navegação ---------- */

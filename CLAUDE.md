@@ -26,9 +26,9 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 |---|---|
 | `index.html` | Página única em seis cenas, nesta ordem: Início (`#inicio`, nome e ficha técnica), Experiência (`#experiencia`: o estágio na Yank em destaque, a linha de ferramentas `#stack` com dados em `stack` no `script.js`, e as outras experiências em lista curta), Como eu construo (`#fintrack`, o pico), Projetos (`#projetos`: grade compacta com filtro por `area` do `dados.js`; no celular, linhas com miniatura), Formação (`#formacao`, com a trajetória recolhida e os certificados em `#certificados`, 4 à vista + "Ver todos") e Contato. Menu com 5 itens. Alvos de toque com pelo menos 40 px. O menu recolhe abaixo de 961 px |
 | `BRIEF.md` | O plano do redesign de 12/2026 (entrevista, cenas, pico, paleta). Referência para mudanças de design. **Não vai para o site** (`.vercelignore`) |
-| `.vercelignore` | O que fica fora do deploy (hoje, o `BRIEF.md`) |
+| `.vercelignore` | O que fica fora do deploy: `BRIEF.md`, `CLAUDE.md`, `README.md`, `tools/`, `tests/`, `docs/` (antes eram públicos: dava para ler este guia em `/CLAUDE.md`). Arquivo interno novo na raiz entra aqui |
 | `projetos/<id>.html` | **Gerados** por `tools/gerar-paginas.mjs` a partir do `dados.js`: página de cada projeto com título, descrição, canonical e Open Graph próprios (vídeo, problema/o que fiz/resultado, "como foi feito", galeria). Nunca edite à mão |
-| `projeto.html` | Endereço antigo (`projeto.html?id=<id>`): redireciona para `projetos/<id>.html` (no ar, o `vercel.json` faz um 308 antes). Mostra "Projeto não encontrado" se o id não existir |
+| `projeto.html` + `projeto.js` | Endereço antigo (`projeto.html?id=<id>`): o `projeto.js` redireciona para `projetos/<id>.html` (no ar, o `vercel.json` faz um 308 antes). Mostra "Projeto não encontrado" se o id não existir. O script é um arquivo, não inline, por causa da CSP |
 | `menu.js` | Menu recolhível do celular (botão "Menu" abaixo de 641 px). Carregado em todas as páginas |
 | `galeria.js` | Lightbox das galerias das páginas de projeto (miniatura → imagem grande em `data-src`) |
 | `404.html` | Página de erro (a Vercel serve sozinha). Usa caminhos absolutos (`/style.css`) |
@@ -37,22 +37,25 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 | `tests/` | Testes automáticos (Playwright + axe-core). Não fazem parte do site |
 | `img/og/<id>.jpg` | **Gerados**: prévias 1200×630 de cada projeto com capa |
 | `dados.js` | **Fonte de verdade do conteúdo**: `projectsData`, `education`, `languages`, `otherCourses`, `journey`, `certificates`. Comentário no topo explica cada campo |
-| `script.js` | Renderiza a grade de projetos, a linha de ferramentas (`stack`, ícones do devicon via jsDelivr), formação, trajetória, certificados (filtros + lightbox), formulário de contato, as entradas ao rolar e a engrenagem do `#fintrack` |
+| `script.js` | Renderiza a grade de projetos, a linha de ferramentas (`stack`, ícones do devicon copiados para `img/ferramentas/`, sem CDN), formação, trajetória, certificados (filtros + lightbox), formulário de contato, as entradas ao rolar e a engrenagem do `#fintrack` |
 | `style.css` | Todo o CSS. Seções no fim: página de projeto, formação, certificados |
-| `img/projetos/<id>/` | Capturas em WebP e vídeos MP4 de cada projeto |
+| `img/projetos/<id>/` | Capturas em WebP e vídeos MP4 de cada projeto. Vídeo pesado ganha `demo-previa.mp4` (até 1,5 MB, sem áudio; campo `video.preview` do `dados.js`), que é o que toca ao passar o mouse no cartão. Um teste confere o tamanho |
+| `img/ferramentas/` | Ícones SVG das ferramentas (devicon, licença MIT em `LICENSE-devicon.txt`), um por item do `stack` |
+| `favicon.svg`, `apple-touch-icon.png` | Ícones do site. Próprios: nada de ícone vindo do GitHub |
 | `img/certificados/` | `<nome>.webp` (ampliado) + `<nome>-thumb.webp` (miniatura) |
 | `cv-joao-pedro-ferreira.pdf` | Currículo do botão "Baixar CV". Trocar mantendo o nome |
 | `og.png` | Prévia de compartilhamento 1200×630, só tipografia na paleta clara |
-| `vercel.json` | `cleanUrls`, cache de 1 h para CSS/JS e redirect 308 de `/projeto?id=X` para `/projetos/X`. A lista de ids desse redirect é **reescrita** por `tools/gerar-paginas.mjs` (só ids com página; os outros caem no "Projeto não encontrado" do `projeto.html`) |
+| `vercel.json` | `cleanUrls`, cabeçalhos de segurança (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` e uma **CSP** restrita, que não vale para o PDF do CV), cache de 1 h para CSS/JS, de 1 dia para `/img/` e redirect 308 de `/projeto?id=X` para `/projetos/X`. A lista de ids desse redirect é **reescrita** por `tools/gerar-paginas.mjs` (só ids com página; os outros caem no "Projeto não encontrado" do `projeto.html`) |
 
 ## Regras que não podem ser quebradas
 
 1. **Nada de inventar fatos.** Todo texto sobre o João (cargo, datas, horas, prêmios, o que ele fez) tem de vir do currículo (`cv-joao-pedro-ferreira.pdf`), do LinkedIn dele ou do que ele disse. Se não sabe qual foi a parte dele num projeto em equipe, escreva do ponto de vista da equipe ("Em equipe de 5…") e avise-o. Nunca transforme trabalho da equipe em "eu fiz".
 2. **Privacidade.** Nunca publique CPF, RG, RA, telefone ou endereço. O certificado da FAT teve CPF e RA cobertos; ele **não** tem `credential` (o link original expõe o CPF). Ao adicionar certificado novo, abra a imagem e confira antes de publicar.
 3. **Projetos em equipe com o Heitor Lupino** (ChronoMundi, Jornada do Bem, Reciclei!, Protocolo Ômega): João autorizou usar as capturas e vídeos do portfólio do Heitor (github.com/heitorlupino/heitorlupino.github.io). O link da Play Store da Jornada do Bem (`br.edu.unisagrado.jornadadobem`) está **quebrado** — não recoloque sem verificar.
-4. **Cache:** ao mudar qualquer CSS/JS local, troque o `?v=` em **todas** as páginas (`index.html`, `projeto.html`, `404.html`) e a constante `VERSAO` em `tools/gerar-paginas.mjs`, depois regenere. Um teste falha se as versões divergirem. Sem isso, visitantes veem a versão antiga por até 1 h.
-5. **Não declare trabalho concluído sem validação executada** (ver abaixo). O João pediu isso explicitamente.
-6. Mudanças pequenas e focadas. Não reescreva o layout nem troque a stack sem pedido.
+4. **Cache:** ao mudar qualquer CSS/JS local, troque o `?v=` em **todas** as páginas (`index.html`, `projeto.html`, `404.html`; o `projeto.html` tem 4 arquivos com `?v=`) e a constante `VERSAO` em `tools/gerar-paginas.mjs`, depois regenere. Um teste falha se as versões divergirem. Sem isso, visitantes veem a versão antiga por até 1 h.
+5. **CSP:** o `vercel.json` só aceita script do próprio domínio, estilo do próprio domínio + Google Fonts, e `fetch` para o próprio domínio + FormSubmit. Não use `<script>` inline nem `onclick=`; recurso de outro domínio (CDN, imagem externa) precisa ser liberado na CSP **ou** copiado para o repositório. Os testes "CSP real" servem o site com a CSP e falham em qualquer violação.
+6. **Não declare trabalho concluído sem validação executada** (ver abaixo). O João pediu isso explicitamente.
+7. Mudanças pequenas e focadas. Não reescreva o layout nem troque a stack sem pedido.
 
 ## Como adicionar conteúdo
 

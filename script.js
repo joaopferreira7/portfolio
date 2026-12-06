@@ -6,8 +6,8 @@
 // endereço aleatório que o FormSubmit envia depois da ativação.
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
 
-const icon = (name, variant = "original") =>
-  `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${name}/${name}-${variant}.svg`;
+// Ícones do devicon (MIT), copiados para img/ferramentas/ (sem depender de CDN).
+const icon = (name) => `img/ferramentas/${name}.svg`;
 
 // Ferramentas: uma linha compacta de ícones. Java e Spring Boot primeiro (foco em back-end Java).
 const stack = [
@@ -46,7 +46,7 @@ const capa = (p) => {
   if (p.image)
     img = `<img class="card-thumb${p.galleryVertical ? " vertical" : ""}" src="${p.image}" alt="Captura de tela do ${p.name}" loading="lazy" style="${estiloCapa(p)}" />`;
   // Com vídeo, a capa ganha uma moldura onde a prévia toca ao passar o mouse.
-  return p.video ? `<span class="midia${p.video.vertical ? " vertical" : ""}" data-video="${p.video.src}">${img}</span>` : img;
+  return p.video ? `<span class="midia${p.video.vertical ? " vertical" : ""}" data-video="${p.video.preview || p.video.src}">${img}</span>` : img;
 };
 const alvo = (p) => `href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}`;
 const ordem = [...projectsData.filter((p) => p.featured), ...projectsData.filter((p) => !p.featured)];
@@ -210,6 +210,12 @@ const mailtoLink = (f, subject) =>
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = new FormData(form);
+  // Campo-isca (_honey): pessoas não veem nem preenchem; robôs preenchem. Não envia nada.
+  if (f.get("_honey")) {
+    form.reset();
+    note.textContent = "Mensagem enviada! Respondo em breve.";
+    return;
+  }
   const subject = `[Portfólio] ${f.get("assunto")} — ${f.get("nome")}`;
   const button = form.querySelector("button");
   button.disabled = true;
@@ -223,6 +229,7 @@ form.addEventListener("submit", async (e) => {
         email: f.get("email"),
         assunto: f.get("assunto"),
         mensagem: f.get("mensagem"),
+        _honey: f.get("_honey") || "",
         _subject: subject,
         _replyto: f.get("email"),
         _template: "table",

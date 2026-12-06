@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>João Pedro Ferreira — Desenvolvedor Back-end</title>
-  <meta name="description" content="João Pedro Ferreira — desenvolvedor back-end, estagiário de desenvolvimento Java na Yank Solutions e estudante de Ciência da Computação na UNISAGRADO (Bauru/SP). APIs REST em camadas, com testes e segurança." />
+  <meta name="description" content="Desenvolvedor back-end e estagiário de Java na Yank Solutions. Estudante de Ciência da Computação na UNISAGRADO (Bauru/SP). APIs REST com testes e segurança." />
   <link rel="canonical" href="https://joaopferreira.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joaopferreira.vercel.app/" />
@@ -33,13 +33,15 @@
     ]
   }
   </script>
-  <link rel="icon" href="https://github.com/joaopferreira7.png" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2026-12-01e" />
+  <link rel="stylesheet" href="style.css?v=2026-12-06a" />
 </head>
 <body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <nav class="nav" aria-label="Principal">
     <a class="nav-brand" href="#inicio">jp<span class="ponto">.</span><span class="sr">João Pedro Ferreira</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
@@ -53,7 +55,7 @@
   </nav>
 
   <div class="layout">
-    <main>
+    <main id="conteudo">
       <!-- Cena 1: quem é -->
       <section id="inicio" class="hero">
         <div class="hero-text">
@@ -325,8 +327,8 @@ return jsonify(…), <strong>201</strong></code></pre>
             <p class="rotulo local">Bauru, São Paulo · Brasil</p>
           </div>
           <form class="contact" id="contact-form">
-            <label>Nome<input name="nome" placeholder="Seu nome" required /></label>
-            <label>E-mail<input name="email" type="email" placeholder="seu@email.com" required /></label>
+            <label>Nome<input name="nome" placeholder="Seu nome" autocomplete="name" required /></label>
+            <label>E-mail<input name="email" type="email" placeholder="seu@email.com" autocomplete="email" required /></label>
             <label class="full">Assunto
               <select name="assunto">
                 <option>Vaga / Oportunidade</option>
@@ -335,6 +337,7 @@ return jsonify(…), <strong>201</strong></code></pre>
               </select>
             </label>
             <label class="full">Mensagem<textarea name="mensagem" rows="5" placeholder="Sua mensagem" required></textarea></label>
+            <div class="isca" aria-hidden="true"><label>Não preencha este campo<input name="_honey" type="text" tabindex="-1" autocomplete="off" /></label></div>
             <button class="btn full" type="submit">Enviar mensagem</button>
             <p class="form-note full" id="form-note" aria-live="polite">Seus dados são usados só para responder ao seu contato. Prefere e-mail direto? <a href="mailto:jpf190617@gmail.com">jpf190617@gmail.com</a></p>
           </form>
@@ -354,8 +357,8 @@ return jsonify(…), <strong>201</strong></code></pre>
     </div>
   </dialog>
 
-  <script src="menu.js?v=2026-12-01e"></script>
-  <script src="dados.js?v=2026-12-01e"></script>
-  <script src="script.js?v=2026-12-01e"></script>
+  <script src="menu.js?v=2026-12-06a"></script>
+  <script src="dados.js?v=2026-12-06a"></script>
+  <script src="script.js?v=2026-12-06a"></script>
 </body>
 </html>
