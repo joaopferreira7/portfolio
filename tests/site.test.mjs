@@ -963,8 +963,10 @@ test("vercel.json: cabeçalhos de segurança em todas as páginas e CSP restrita
   }
   assert.ok(!/unsafe-inline/.test(csp.replace("style-src-attr 'unsafe-inline'", "")), "unsafe-inline só em style-src-attr");
   assert.ok(!/unsafe-eval/.test(csp));
-  for (const host of ["https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://formsubmit.co"]) assert.ok(csp.includes(host), "CSP sem " + host);
-  assert.ok(!/jsdelivr|github\.com/.test(csp), "ícones e favicon são locais: a CSP não precisa liberar CDN nem GitHub");
+  assert.ok(csp.includes("https://formsubmit.co"), "CSP sem https://formsubmit.co");
+  assert.ok(/font-src 'self'(;|$)/.test(csp), "fontes só do próprio site");
+  assert.ok(/style-src 'self'(;|$)/.test(csp), "estilo só do próprio site");
+  assert.ok(!/jsdelivr|github\.com|googleapis|gstatic/.test(csp), "ícones, favicon e fontes são locais: a CSP não precisa liberar CDN, GitHub nem Google");
   const regraCsp = regrasDeSeguranca().find((x) => x.headers.some((y) => y.key === "Content-Security-Policy"));
   assert.equal(casaSource(regraCsp.source, "/"), true);
   assert.equal(casaSource(regraCsp.source, "/projetos/fintrack"), true);
@@ -1169,4 +1171,147 @@ test("SEO: cada página de projeto tem JSON-LD com trilha (Início › Projetos 
     if (blocos[0].includes('"author"') || blocos[0].includes('"creator"')) problemas.push(p.id + ": não afirme autoria (projetos em equipe)");
   }
   assert.deepEqual(problemas, []);
+});
+
+// ---------- Fontes hospedadas no próprio site (12/2026) ----------
+
+test("fontes: nenhuma página nem o CSS usa o Google Fonts; @font-face local com font-display: swap", () => {
+  const ruins = [];
+  for (const pagina of todasAsPaginas()) {
+    const html = readFileSync(join(RAIZ, pagina), "utf8");
+    if (/fonts\.(googleapis|gstatic)\.com/.test(html)) ruins.push(pagina + ": ainda fala com o Google Fonts");
+  }
+  const css = readFileSync(join(RAIZ, "style.css"), "utf8");
+  if (/fonts\.(googleapis|gstatic)\.com|@import/.test(css)) ruins.push("style.css: fonte ou @import externo");
+  for (const [familia, arquivo] of [["Inter Tight", "fonts/inter-tight-latin.woff2"], ["JetBrains Mono", "fonts/jetbrains-mono-latin.woff2"]]) {
+    const bloco = [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]).find((b) => b.includes(`"${familia}"`));
+    if (!bloco) { ruins.push(familia + ": sem @font-face"); continue; }
+    if (!/font-display:\s*swap/.test(bloco)) ruins.push(familia + ": sem font-display: swap");
+    if (!bloco.includes(arquivo)) ruins.push(familia + ": não aponta para " + arquivo);
+    if (!existsSync(join(RAIZ, arquivo))) ruins.push("falta " + arquivo);
+    else assert.equal(readFileSync(join(RAIZ, arquivo)).toString("ascii", 0, 4), "wOF2", arquivo + " não é woff2");
+  }
+  for (const lic of ["fonts/OFL-inter-tight.txt", "fonts/OFL-jetbrains-mono.txt"]) if (!existsSync(join(RAIZ, lic))) ruins.push("falta a licença " + lic);
+  assert.deepEqual(ruins, []);
+});
+
+test("fontes: as duas famílias carregam de verdade do próprio site", async () => {
+  const { page, contexto } = await abrir("index.html");
+  await revelarTudo(page);
+  const r = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return {
+      carregadas: [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")).filter((v, i, a) => a.indexOf(v) === i).sort(),
+      texto: getComputedStyle(document.querySelector(".lead")).fontFamily,
+      rotulo: getComputedStyle(document.querySelector(".rotulo")).fontFamily,
+    };
+  });
+  await contexto.close();
+  assert.deepEqual(r.carregadas, ["Inter Tight", "JetBrains Mono"]);
+  assert.match(r.texto, /Inter Tight/);
+  assert.match(r.rotulo, /JetBrains Mono/);
+});
+
+test("fontes: a fonte do texto é pré-carregada (preload) em todas as páginas", () => {
+  const sem = [];
+  for (const pagina of todasAsPaginas()) {
+    const html = readFileSync(join(RAIZ, pagina), "utf8");
+    if (!/<link rel="preload" href="[^"]*fonts\/inter-tight-latin\.woff2" as="font" type="font\/woff2" crossorigin \/>/.test(html)) sem.push(pagina);
+  }
+  assert.deepEqual(sem, []);
+});
+
+test("vercel.json: as fontes ficam em cache por um ano (imutáveis)", () => {
+  const regra = lerJson("vercel.json").headers.find((x) => x.source === "/fonts/(.*)");
+  assert.ok(regra, "sem regra para /fonts/");
+  assert.match(regra.headers.find((x) => x.key === "Cache-Control").value, /max-age=31536000.*immutable/);
+});
+
+// ---------- Campos opcionais do dados.js ----------
+
+test("cartões de projeto sem campo opcional não mostram \"undefined\" nem rótulo vazio", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const r = await page.evaluate(() => ({
+    cartoes: [...document.querySelectorAll("#project-grid .card-corpo")].map((c) => c.textContent).filter((t) => /undefined|null/.test(t)).length,
+    rotulosVazios: [...document.querySelectorAll("#project-grid .rotulo")].filter((e) => !e.textContent.trim()).length,
+  }));
+  await contexto.close();
+  assert.equal(r.cartoes, 0);
+  assert.equal(r.rotulosVazios, 0);
+});
+
+test("FinTrack por dentro: o código usa a JetBrains Mono, não a fonte do sistema", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const familias = await page.$$eval("#fintrack pre code", (els) => els.map((e) => getComputedStyle(e).fontFamily));
+  await contexto.close();
+  assert.ok(familias.length > 0, "sem blocos de código");
+  for (const f of familias) assert.match(f, /^"JetBrains Mono"/);
+});
+
+test("celular: projeto em equipe diz isso no que fica visível do cartão", async () => {
+  const { page, contexto } = await abrir("index.html", { celular: true });
+  const omitem = await page.$$eval("#project-grid .card", (cartoes) =>
+    cartoes
+      .filter((c) => /equipe/i.test(c.querySelector(".rotulo")?.textContent || ""))
+      .filter((c) => !/equipe/i.test(c.querySelector(".card-corpo").innerText))
+      .map((c) => c.querySelector("h3").textContent.trim())
+  );
+  await contexto.close();
+  assert.deepEqual(omitem, []);
+});
+
+test("capa sem imagem (iniciais) não aparece sublinhada", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const linhas = await page.$$eval("#project-grid .card-capa:has(.thumb-empty)", (els) => els.map((e) => getComputedStyle(e).textDecorationLine));
+  await contexto.close();
+  for (const l of linhas) assert.equal(l, "none");
+});
+
+// ---------- Escala tipográfica, datas e ordem das ferramentas ----------
+
+/** Tamanhos de letra de todo elemento com texto próprio (inclui o que está recolhido; fora o que o próprio elemento esconde, como o botão Menu no desktop). */
+const tamanhosDeLetra = (page) =>
+  page.evaluate(() => {
+    const comTexto = [...document.querySelectorAll("body *:not(script):not(style):not(option)")].filter((e) =>
+      e.matches("input, select, textarea") || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+    );
+    return [...new Set(comTexto.filter((e) => getComputedStyle(e).display !== "none").map((e) => parseFloat(getComputedStyle(e).fontSize)))].sort((a, b) => a - b);
+  });
+
+test("escala tipográfica: no máximo 8 tamanhos na página inicial (desktop)", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const tamanhos = await tamanhosDeLetra(page);
+  await contexto.close();
+  assert.ok(tamanhos.length <= 8, `${tamanhos.length} tamanhos: ${tamanhos.join(", ")}`);
+});
+
+for (const [nome, caminho, opcoes] of [
+  ["início, desktop", "index.html", {}],
+  ["início, celular", "index.html", { celular: true }],
+  ["projeto, desktop", "projetos/jornada-do-bem.html", {}],
+  ["projeto, celular", "projetos/jornada-do-bem.html", { celular: true }],
+]) {
+  test(`${nome}: nenhum texto menor que 12 px`, async () => {
+    const { page, contexto } = await abrir(caminho, opcoes);
+    const tamanhos = await tamanhosDeLetra(page);
+    await contexto.close();
+    assert.ok(tamanhos[0] >= 12, `menor tamanho: ${tamanhos[0]} px`);
+  });
+}
+
+test("certificados: datas no formato MM/AAAA, como o resto do site", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const datas = await page.evaluate(() => certificates.map((c) => c.date));
+  await contexto.close();
+  for (const d of datas) assert.match(d, /^(0[1-9]|1[0-2])\/\d{4}( — (0[1-9]|1[0-2])\/\d{4})?$/);
+});
+
+test("ferramentas: Redis e MongoDB ficam junto do back-end, antes das de front, mobile e jogos", async () => {
+  const { page, contexto } = await abrir("index.html");
+  const nomes = await page.$$eval("#stack .tool-chip", (els) => els.map((e) => e.textContent.trim()));
+  await contexto.close();
+  for (const back of ["Redis", "MongoDB"]) {
+    assert.ok(nomes.includes(back), "sem " + back);
+    for (const outro of ["C#", "JavaScript", "Flutter", "Unity"]) assert.ok(nomes.indexOf(back) < nomes.indexOf(outro), `${back} depois de ${outro}`);
+  }
 });
