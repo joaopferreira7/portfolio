@@ -13,7 +13,8 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 ## Stack e princípios
 
 - HTML, CSS e JavaScript puros. **Sem build, sem framework, sem npm no site.** Abrir o `index.html` num servidor estático tem de bastar.
-- Um único tema claro, "manual da Braun" (vibe do `BRIEF.md`: sério, preciso, confiável), definido em variáveis no topo do `style.css`: papel `--bg` `#f1f0ec`, `--surface`, tinta `--text` `#1b1b1a`, `--soft` (5,9:1 sobre o fundo) e um **único** acento laranja `--accent` `#c2410c` (4,5:1 sobre `--bg`, 5,2:1 com texto branco por cima; como texto, só sobre `--bg`). Blocos de código em tinta escura (`--ink`). Fontes: Inter Tight (texto e títulos, títulos em peso 600) e JetBrains Mono para rótulos (`.rotulo`), datas, tags e código (Google Fonts).
+- Um único tema claro, "manual da Braun" (vibe do `BRIEF.md`: sério, preciso, confiável), definido em variáveis no topo do `style.css`: papel `--bg` `#f1f0ec`, `--surface`, tinta `--text` `#1b1b1a`, `--soft` (5,9:1 sobre o fundo) e um **único** acento laranja `--accent` `#c2410c` (4,5:1 sobre `--bg`, 5,2:1 com texto branco por cima; como texto, só sobre `--bg`). Blocos de código em tinta escura (`--ink`). Fontes: Inter Tight (texto e títulos, títulos em peso 600) e JetBrains Mono para rótulos (`.rotulo`), datas, tags e código (hospedadas em `fonts/`, sem Google Fonts).
+- **Escala de letras:** 12, 14, 16, 18, 24 e 44 px, mais os dois títulos fluidos (seção e nome). Nada abaixo de 12 px nem tamanho novo fora da escala (um teste conta os tamanhos).
 - Redesign de 12/2026 com a skill Sites Incríveis; o plano está no `BRIEF.md`. A página conta uma história em seis cenas, e a frase que ela precisa provar é "ele constrói back-end sólido e já trabalha com Java em produção". Topo só com tipografia e uma ficha técnica (`.ficha`). Sem escultura, sem faixa de ferramentas correndo e sem rótulos numerados ("01 / …"). Seções separadas por linhas, sem glifos/emoji no lugar de ícones.
 - **O pico** é a cena `#fintrack` ("Como eu construo"): uma requisição real do FinTrack (`POST /api/v1/gastos`) passando por 7 etapas, com o código copiado do repositório público. O rótulo é **Python · Flask**; nunca escreva "Java" nessa cena. Se o código do FinTrack mudar, confira os trechos.
 - Movimento concentrado: entrada única do topo, o texto da Yank entrando linha a linha e os contadores dos certificados (`.reveal`, posta pelo `script.js`, nunca no HTML), a engrenagem do `#fintrack` (a cena fica presa e a rolagem acende cada etapa; o script põe a classe `.engrenagem`) e a transição da capa para a página do projeto. Sem JavaScript ou com `prefers-reduced-motion`, a engrenagem é um diagrama estático com as 7 etapas. Não há animação contínua (um teste garante); se algum dia houver, ela precisa de um botão de pausa. Alvos clicáveis não se deslocam no hover.
@@ -41,6 +42,7 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 | `style.css` | Todo o CSS. Seções no fim: página de projeto, formação, certificados |
 | `img/projetos/<id>/` | Capturas em WebP e vídeos MP4 de cada projeto. Vídeo pesado ganha `demo-previa.mp4` (até 1,5 MB, sem áudio; campo `video.preview` do `dados.js`), que é o que toca ao passar o mouse no cartão. Um teste confere o tamanho |
 | `img/ferramentas/` | Ícones SVG das ferramentas (devicon, licença MIT em `LICENSE-devicon.txt`), um por item do `stack` |
+| `fonts/` | Inter Tight e JetBrains Mono em woff2 variável, subconjunto `latin` (cobre o português), com a licença OFL ao lado. O `@font-face` fica no topo do `style.css`; o `preload` da Inter Tight está no `<head>` de todas as páginas (e no gerador). Cache de 1 ano (`immutable`): ao trocar um arquivo, mude o nome |
 | `favicon.svg`, `apple-touch-icon.png` | Ícones do site. Próprios: nada de ícone vindo do GitHub |
 | `img/certificados/` | `<nome>.webp` (ampliado) + `<nome>-thumb.webp` (miniatura) |
 | `cv-joao-pedro-ferreira.pdf` | Currículo do botão "Baixar CV". Trocar mantendo o nome |
@@ -53,7 +55,7 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 2. **Privacidade.** Nunca publique CPF, RG, RA, telefone ou endereço. O certificado da FAT teve CPF e RA cobertos; ele **não** tem `credential` (o link original expõe o CPF). Ao adicionar certificado novo, abra a imagem e confira antes de publicar.
 3. **Projetos em equipe com o Heitor Lupino** (ChronoMundi, Jornada do Bem, Reciclei!, Protocolo Ômega): João autorizou usar as capturas e vídeos do portfólio do Heitor (github.com/heitorlupino/heitorlupino.github.io). O link da Play Store da Jornada do Bem (`br.edu.unisagrado.jornadadobem`) está **quebrado** — não recoloque sem verificar.
 4. **Cache:** ao mudar qualquer CSS/JS local, troque o `?v=` em **todas** as páginas (`index.html`, `projeto.html`, `404.html`; o `projeto.html` tem 4 arquivos com `?v=`) e a constante `VERSAO` em `tools/gerar-paginas.mjs`, depois regenere. Um teste falha se as versões divergirem. Sem isso, visitantes veem a versão antiga por até 1 h.
-5. **CSP:** o `vercel.json` só aceita script do próprio domínio, estilo do próprio domínio + Google Fonts, e `fetch` para o próprio domínio + FormSubmit. Não use `<script>` inline nem `onclick=`; recurso de outro domínio (CDN, imagem externa) precisa ser liberado na CSP **ou** copiado para o repositório. Os testes "CSP real" servem o site com a CSP e falham em qualquer violação.
+5. **CSP:** o `vercel.json` só aceita script do próprio domínio, estilo e fontes do próprio domínio, e `fetch` para o próprio domínio + FormSubmit. Não use `<script>` inline nem `onclick=`; recurso de outro domínio (CDN, imagem externa) precisa ser liberado na CSP **ou** copiado para o repositório. Os testes "CSP real" servem o site com a CSP e falham em qualquer violação.
 6. **Não declare trabalho concluído sem validação executada** (ver abaixo). O João pediu isso explicitamente.
 7. Mudanças pequenas e focadas. Não reescreva o layout nem troque a stack sem pedido.
 
@@ -78,7 +80,7 @@ Jogos sem site precisam das capturas na pasta `.portfolio/`. Nunca publique foto
   python3 tools/gerar-imagens.py   # miniaturas -thumb.webp e prévias img/og/<id>.jpg
   node tools/gerar-paginas.mjs     # projetos/<id>.html, sitemap.xml e ids do redirect no vercel.json
   ```
-- **Certificado:** item em `certificates` + duas imagens em `img/certificados/`. Os números do bloco de estatísticas (quantidade, horas, instituições) são calculados sozinhos.
+- **Certificado:** item em `certificates` (data em `MM/AAAA`, ou `MM/AAAA — MM/AAAA`) + duas imagens em `img/certificados/`. Os números do bloco de estatísticas (quantidade, horas, instituições) são calculados sozinhos.
 - **Trajetória:** `journey` (um item por ano; `future: true` para o que ainda vai acontecer).
 - **Experiência:** direto no `index.html`, seção `#experiencia` (timeline `.tl-item`).
 
@@ -113,7 +115,7 @@ O que a suíte (`tests/site.test.mjs`) cobre: página inicial em desktop e celul
 
 Ao criar comportamento novo, escreva o teste antes (ele precisa falhar primeiro). Depois do deploy, confira no domínio da Vercel o que o teste local não alcança: redirects do `vercel.json`, `cleanUrls` e a 404.
 
-Erros de rede para Google Fonts, GitHub e jsDelivr dentro do sandbox do Claude são do ambiente, não do site.
+Os testes bloqueiam qualquer pedido para fora do servidor local. Fontes, ícones e favicon são do próprio site; erros de rede para FormSubmit ou GitHub dentro do sandbox do Claude são do ambiente, não do site.
 
 ## Deploy
 

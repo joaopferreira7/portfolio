@@ -17,6 +17,8 @@ const stack = [
   { name: "Flask", img: icon("flask") },
   { name: "MySQL & SQL Server", img: icon("mysql") },
   { name: "PostgreSQL & SQLite", img: icon("postgresql") },
+  { name: "Redis", img: icon("redis") },
+  { name: "MongoDB", img: icon("mongodb") },
   { name: "Docker", img: icon("docker") },
   { name: "Git & GitHub", img: icon("github") },
   { name: "pytest", img: icon("pytest") },
@@ -26,8 +28,6 @@ const stack = [
   { name: "Flutter", img: icon("flutter") },
   { name: "Unity", img: icon("unity") },
   { name: "YOLOv8 & PyTorch", img: icon("pytorch") },
-  { name: "Redis", img: icon("redis") },
-  { name: "MongoDB", img: icon("mongodb") },
   { name: "OpenCV", img: icon("opencv") },
   { name: "Unreal Engine", img: icon("unrealengine") },
 ];
@@ -57,7 +57,7 @@ document.getElementById("project-grid").innerHTML = ordem
     <article class="card" data-area="${p.area || ""}">
       <a class="card-capa" ${alvo(p)} tabindex="-1" aria-hidden="true">${capa(p)}</a>
       <div class="card-corpo">
-        <span class="rotulo">${p.kind}</span>
+        ${p.kind ? `<span class="rotulo">${p.kind}</span>` : ""}
         <h3><a ${alvo(p)}>${p.name}${hasPage(p) ? "" : ' <span aria-hidden="true">↗</span>'}</a></h3>
         <p class="card-resumo">${p.resumo || p.desc || p.problem}</p>
       </div>

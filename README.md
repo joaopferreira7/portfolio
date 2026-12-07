@@ -18,6 +18,7 @@ Tema claro, no estilo "manual da Braun" (papel, tinta e um único acento laranja
 | `projeto.html` + `projeto.js` | Endereço antigo (`projeto.html?id=<id>`): redireciona para `projetos/<id>.html` |
 | `menu.js`, `galeria.js` | Menu do celular e lightbox das galerias |
 | `404.html`, `robots.txt`, `sitemap.xml` | Página de erro e SEO (o `sitemap.xml` é gerado junto com as páginas de projeto) |
+| `fonts/` | Inter Tight e JetBrains Mono (woff2, subconjunto latin, licença OFL), carregadas do próprio site |
 | `favicon.svg`, `apple-touch-icon.png` | Ícones do site (próprios, sem depender do GitHub) |
 | `img/projetos/<id>/` | Capturas (WebP) e vídeos (MP4) de cada projeto. `demo-previa.mp4` é o clipe curto que toca ao passar o mouse |
 | `img/ferramentas/` | Ícones das ferramentas (devicon, licença MIT) copiados para cá |
@@ -37,7 +38,7 @@ Tema claro, no estilo "manual da Braun" (papel, tinta e um único acento laranja
 
 > Ao mudar qualquer CSS/JS, atualize o `?v=` em `index.html`, `projeto.html` e `404.html`, e a constante `VERSAO` de `tools/gerar-paginas.mjs`; depois rode `node tools/gerar-paginas.mjs`. Os arquivos ficam em cache por 1 hora, e sem trocar o `?v=` quem já visitou continua vendo a versão antiga. Um teste falha se as versões divergirem.
 
-> O `vercel.json` define uma **CSP**: só scripts do próprio domínio, fontes do Google, e envio do formulário para o FormSubmit. Ao adicionar um recurso externo (outro CDN, outro serviço), libere o domínio na CSP; os testes "CSP real" avisam se algo for bloqueado. Não use `<script>` inline nem `onclick=`.
+> O `vercel.json` define uma **CSP**: só scripts, estilos e fontes do próprio domínio, e envio do formulário para o FormSubmit. Ao adicionar um recurso externo (outro CDN, outro serviço), libere o domínio na CSP; os testes "CSP real" avisam se algo for bloqueado. Não use `<script>` inline nem `onclick=`.
 
 ## Depois de editar o `dados.js`
 
