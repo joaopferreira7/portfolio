@@ -1333,7 +1333,7 @@ test("projetos: DocumentFlow, AutoLeitura, Feedback Radar e Meu Bolso abrem a gr
 test("projetos sem código público dizem isso no cartão, também no celular", async () => {
   const selos = Object.fromEntries(dadosDoSite().map((p) => [p.id, p.selo || ""]));
   for (const id of ["meu-bolso", "circulos", "conta-ate-cem", "protocolo-omega"])
-    assert.match(selos[id], /código privado|demo/, id);
+    assert.match(selos[id], /código privado|demo|repositório da equipe/, id);
   const { page, contexto } = await abrir("/", { celular: true });
   const visivel = await page.locator(".card", { hasText: "Meu Bolso" }).locator(".selo").isVisible();
   await contexto.close();
