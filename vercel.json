@@ -66,7 +66,7 @@
         {
           "type": "query",
           "key": "id",
-          "value": "(?<id>meu-bolso|fintrack|circulos|autoleitura|jornada-do-bem|conta-ate-cem|feedback-radar|ecos-de-aldenor|chronomundi|protocolo-omega|lumi)"
+          "value": "(?<id>autoleitura|feedback-radar|meu-bolso|fintrack|circulos|jornada-do-bem|conta-ate-cem|ecos-de-aldenor|chronomundi|protocolo-omega)"
         }
       ],
       "destination": "/projetos/:id",

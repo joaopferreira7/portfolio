@@ -74,7 +74,7 @@ Jogos sem site precisam das capturas na pasta `.portfolio/`. Nunca publique foto
 
 ### À mão
 
-- **Projeto:** novo objeto em `projectsData` (`dados.js`). `featured: true` → vem primeiro na grade da página inicial. O cartão mostra o `resumo` (até 130 caracteres, um teste confere; sem ele, a `desc`); problema → o que fiz → resultado ficam na página do projeto. Com `gallery` ou `video` ganha página própria; sem eles o card abre o GitHub (`repo`).
+- **Projeto:** novo objeto em `projectsData` (`dados.js`). `featured: true` → vem primeiro na grade da página inicial. O cartão mostra o `resumo` inteiro (até 320 caracteres, um teste confere; sem ele, a `desc`) e o `selo` ("em andamento", "código privado", "demo"), que aparece também no celular. Projetos com `area: "jogos"` só aparecem na aba Jogos, nunca em "Todos"; problema → o que fiz → resultado ficam na página do projeto. Com `gallery` ou `video` ganha página própria; sem eles o card abre o GitHub (`repo`).
 - **Depois de mexer em `dados.js` ou em imagens de projeto, rode os geradores** e commite o que eles produzirem:
   ```bash
   python3 tools/gerar-imagens.py   # miniaturas -thumb.webp e prévias img/og/<id>.jpg
