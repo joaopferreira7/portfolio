@@ -324,7 +324,7 @@ const projectsData = [
     area: "jogos",
     name: "Protocolo Ômega",
     kind: "FPS · Unreal Engine 5 · equipe de 5",
-    selo: "código no repositório da equipe",
+    selo: "sem código público",
     desc: "FPS sci-fi na Unreal Engine 5 feito em Blueprints: disparo por Line Trace, HUD em UMG, troca de câmera e robôs com Behavior Tree.",
     resumo: "Em equipe de 5: FPS sci-fi na Unreal Engine 5, feito em Blueprints, com HUD em UMG e robôs com Behavior Tree.",
     problem: "Disciplina de Computação Gráfica: aplicar técnicas de CG em sistemas de jogo de verdade. O jogador é o agente AXIS-7 e precisa desativar os robôs Ômega, controlados por uma IA hostil, num complexo subterrâneo.",
