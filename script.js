@@ -18,7 +18,6 @@ const stack = [
   { name: "MySQL & SQL Server", img: icon("mysql") },
   { name: "PostgreSQL & SQLite", img: icon("postgresql") },
   { name: "Redis", img: icon("redis") },
-  { name: "MongoDB", img: icon("mongodb") },
   { name: "Docker", img: icon("docker") },
   { name: "Git & GitHub", img: icon("github") },
   { name: "pytest", img: icon("pytest") },
@@ -54,11 +53,12 @@ const ordem = [...projectsData.filter((p) => p.featured), ...projectsData.filter
 document.getElementById("project-grid").innerHTML = ordem
   .map(
     (p) => `
-    <article class="card" data-area="${p.area || ""}">
+    <article class="card" data-area="${p.area || ""}"${p.area === "jogos" ? " hidden" : ""}>
       <a class="card-capa" ${alvo(p)} tabindex="-1" aria-hidden="true">${capa(p)}</a>
       <div class="card-corpo">
         ${p.kind ? `<span class="rotulo">${p.kind}</span>` : ""}
         <h3><a ${alvo(p)}>${p.name}${hasPage(p) ? "" : ' <span aria-hidden="true">↗</span>'}</a></h3>
+        ${p.selo ? `<span class="rotulo selo">${p.selo}</span>` : ""}
         <p class="card-resumo">${p.resumo || p.desc || p.problem}</p>
       </div>
     </article>`
@@ -74,7 +74,8 @@ document.getElementById("project-filters").addEventListener("click", (e) => {
   });
   const area = btn.dataset.area;
   const cartoes = [...document.querySelectorAll("#project-grid .card")];
-  cartoes.forEach((c) => (c.hidden = area !== "todos" && c.dataset.area !== area));
+  // Jogos só aparecem na aba Jogos; "Todos" mostra o resto.
+  cartoes.forEach((c) => (c.hidden = area === "todos" ? c.dataset.area === "jogos" : c.dataset.area !== area));
   animarTroca(cartoes.filter((c) => !c.hidden));
 });
 

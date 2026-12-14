@@ -283,9 +283,9 @@ test("todo projeto com capa tem img/og/<id>.jpg em 1200×630", () => {
   assert.deepEqual(problemas, []);
 });
 
-test("todo projeto (menos o Concilig App, sem capturas) tem capa e galeria que existem", () => {
+test("todo projeto (menos o DocumentFlow, ainda sem capturas) tem capa e galeria que existem", () => {
   const problemas = [];
-  for (const p of dadosDoSite().filter((p) => p.id !== "concilig-app")) {
+  for (const p of dadosDoSite().filter((p) => p.id !== "documentflow")) {
     if (!p.image) problemas.push(`${p.id}: sem capa`);
     if (!p.gallery?.length) problemas.push(`${p.id}: sem galeria`);
     for (const src of [p.image, ...(p.gallery || [])].filter(Boolean))
@@ -803,10 +803,10 @@ test("projetos: grade compacta, cada cartão com capa primeiro e resumo de até 
     }))
   );
   await contexto.close();
-  assert.equal(cartoes.length, 12);
+  assert.equal(cartoes.length, 11);
   for (const c of cartoes) {
     assert.match(c.primeiro, /card-capa/, c.titulo);
-    assert.ok(c.resumo > 0 && c.resumo <= 130, `${c.titulo}: ${c.resumo} caracteres`);
+    assert.ok(c.resumo > 0 && c.resumo <= 320, `${c.titulo}: ${c.resumo} caracteres`);
   }
   assert.ok(cartoes.filter((c) => c.topo === cartoes[0].topo).length >= 3, "no desktop, três ou mais por linha");
 });
@@ -819,7 +819,7 @@ test("celular: projetos em linhas curtas (miniatura ao lado do texto)", async ()
   }));
   await contexto.close();
   assert.ok(r.capa <= 120, `miniatura com ${r.capa}px`);
-  assert.ok(r.altura <= 160, `cartão com ${r.altura}px`);
+  assert.ok(r.altura <= 300, `cartão com ${r.altura}px`); // o cartão mostra o resumo inteiro (revisão de 12/2026)
 });
 
 test("projeto de app vertical mostra a tela inteira na capa, sem cortar", async () => {
@@ -907,9 +907,10 @@ test("projetos: filtro por área mostra só a área; Todos volta tudo", async ()
   await page.click('[data-area="todos"]');
   const deVolta = await visiveis();
   await contexto.close();
-  assert.equal(todos.length, 12);
+  assert.equal(todos.length, 7);
   assert.ok(todos.every(Boolean), "todo projeto tem área");
-  assert.equal(jogos.length, 5);
+  assert.ok(!todos.includes("jogos"), "jogos só aparecem na aba Jogos");
+  assert.equal(jogos.length, 4);
   assert.ok(jogos.every((a) => a === "jogos"));
   assert.deepEqual(pressionados, ["jogos"]);
   assert.ok(mobile.length >= 2 && mobile.every((a) => a === "mobile"));
@@ -1306,12 +1307,49 @@ test("certificados: datas no formato MM/AAAA, como o resto do site", async () =>
   for (const d of datas) assert.match(d, /^(0[1-9]|1[0-2])\/\d{4}( — (0[1-9]|1[0-2])\/\d{4})?$/);
 });
 
-test("ferramentas: Redis e MongoDB ficam junto do back-end, antes das de front, mobile e jogos", async () => {
+test("ferramentas: Redis fica junto do back-end, antes das de front, mobile e jogos; MongoDB saiu", async () => {
   const { page, contexto } = await abrir("index.html");
   const nomes = await page.$$eval("#stack .tool-chip", (els) => els.map((e) => e.textContent.trim()));
   await contexto.close();
-  for (const back of ["Redis", "MongoDB"]) {
+  assert.ok(!nomes.includes("MongoDB"));
+  for (const back of ["Redis"]) {
     assert.ok(nomes.includes(back), "sem " + back);
     for (const outro of ["C#", "JavaScript", "Flutter", "Unity"]) assert.ok(nomes.indexOf(back) < nomes.indexOf(outro), `${back} depois de ${outro}`);
   }
+});
+
+// ---------- Revisão de 12/2026 ----------
+
+test("projetos: DocumentFlow, AutoLeitura, Feedback Radar e Meu Bolso abrem a grade; sem Lumi e Concilig", async () => {
+  const { page, contexto } = await abrir("/");
+  const titulos = await page.$$eval("#project-grid .card h3", (l) => l.map((h) => h.textContent.replace("↗", "").trim()));
+  const andamento = await page.locator(".card", { hasText: "DocumentFlow" }).locator(".selo").textContent();
+  await contexto.close();
+  assert.deepEqual(titulos.slice(0, 4), ["DocumentFlow", "AutoLeitura", "Feedback Radar", "Meu Bolso"]);
+  assert.ok(!titulos.some((t) => /Lumi|Concilig/.test(t)));
+  assert.match(andamento, /em andamento/);
+});
+
+test("projetos sem código público dizem isso no cartão, também no celular", async () => {
+  const selos = Object.fromEntries(dadosDoSite().map((p) => [p.id, p.selo || ""]));
+  for (const id of ["meu-bolso", "circulos", "conta-ate-cem", "protocolo-omega"])
+    assert.match(selos[id], /código privado|demo/, id);
+  const { page, contexto } = await abrir("/", { celular: true });
+  const visivel = await page.locator(".card", { hasText: "Meu Bolso" }).locator(".selo").isVisible();
+  await contexto.close();
+  assert.ok(visivel);
+});
+
+test("início: foco em back-end e IA, sem Instagram; inglês intermediário", async () => {
+  const { page, contexto } = await abrir("/");
+  const r = await page.evaluate(() => ({
+    papel: document.querySelector(".hero-role").textContent,
+    instagram: document.querySelectorAll('#inicio a[href*="instagram"]').length,
+    ingles: [...document.querySelectorAll("#lang-list .lang")].find((l) => /Inglês/.test(l.textContent))?.textContent,
+  }));
+  await contexto.close();
+  assert.match(r.papel, /back-end/i);
+  assert.match(r.papel, /IA/);
+  assert.equal(r.instagram, 0);
+  assert.match(r.ingles, /Intermediário/);
 });
