@@ -283,9 +283,9 @@ test("todo projeto com capa tem img/og/<id>.jpg em 1200×630", () => {
   assert.deepEqual(problemas, []);
 });
 
-test("todo projeto (menos o DocumentFlow, ainda sem capturas) tem capa e galeria que existem", () => {
+test("todo projeto tem capa e galeria que existem", () => {
   const problemas = [];
-  for (const p of dadosDoSite().filter((p) => p.id !== "documentflow")) {
+  for (const p of dadosDoSite()) {
     if (!p.image) problemas.push(`${p.id}: sem capa`);
     if (!p.gallery?.length) problemas.push(`${p.id}: sem galeria`);
     for (const src of [p.image, ...(p.gallery || [])].filter(Boolean))
@@ -894,6 +894,19 @@ for (const caminho of ["index.html", "projetos/chronomundi.html"]) {
   });
 }
 
+test("projetos: o DocumentFlow, projeto em Java, abre a grade e a página dele leva à demonstração e ao código", async () => {
+  const { page, contexto } = await abrir("/");
+  const primeiro = await page.$eval("#project-grid .card h3 a", (a) => [a.textContent.trim(), a.getAttribute("href")]);
+  await page.goto(servidor.url + "/projetos/documentflow.html", { waitUntil: "load" });
+  const links = await page.$$eval("a", (l) => l.map((a) => a.href));
+  const poster = await page.$eval("video", (v) => v.getAttribute("poster"));
+  await contexto.close();
+  assert.deepEqual(primeiro, ["DocumentFlow", "projetos/documentflow.html"]);
+  assert.ok(links.includes("https://document-flow-three.vercel.app/"));
+  assert.ok(links.includes("https://github.com/joaopferreira7/document-flow"));
+  assert.match(poster, /capa-video\.webp$/);
+});
+
 test("projetos: filtro por área mostra só a área; Todos volta tudo", async () => {
   const { page, contexto } = await abrir("/");
   const visiveis = () =>
@@ -1323,11 +1336,11 @@ test("ferramentas: Redis fica junto do back-end, antes das de front, mobile e jo
 test("projetos: DocumentFlow, AutoLeitura, Feedback Radar e Meu Bolso abrem a grade; sem Lumi e Concilig", async () => {
   const { page, contexto } = await abrir("/");
   const titulos = await page.$$eval("#project-grid .card h3", (l) => l.map((h) => h.textContent.replace("↗", "").trim()));
-  const andamento = await page.locator(".card", { hasText: "DocumentFlow" }).locator(".selo").textContent();
+  const seloDf = await page.locator(".card", { hasText: "DocumentFlow" }).locator(".selo").textContent();
   await contexto.close();
   assert.deepEqual(titulos.slice(0, 4), ["DocumentFlow", "AutoLeitura", "Feedback Radar", "Meu Bolso"]);
   assert.ok(!titulos.some((t) => /Lumi|Concilig/.test(t)));
-  assert.match(andamento, /em andamento/);
+  assert.match(seloDf, /demo no ar/);
 });
 
 test("projetos sem código público dizem isso no cartão, também no celular", async () => {

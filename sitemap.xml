@@ -2,6 +2,7 @@
 <!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://joaopferreira.vercel.app/</loc></url>
+  <url><loc>https://joaopferreira.vercel.app/projetos/documentflow</loc></url>
   <url><loc>https://joaopferreira.vercel.app/projetos/autoleitura</loc></url>
   <url><loc>https://joaopferreira.vercel.app/projetos/feedback-radar</loc></url>
   <url><loc>https://joaopferreira.vercel.app/projetos/meu-bolso</loc></url>
