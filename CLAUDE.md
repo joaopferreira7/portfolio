@@ -17,6 +17,7 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 - **Escala de letras:** 12, 14, 16, 18, 24 e 44 px, mais os dois títulos fluidos (seção e nome). Nada abaixo de 12 px nem tamanho novo fora da escala (um teste conta os tamanhos).
 - Redesign de 12/2026 com a skill Sites Incríveis; o plano está no `BRIEF.md`. A página conta uma história em seis cenas, e a frase que ela precisa provar é "ele constrói back-end sólido e já trabalha com Java em produção". Topo só com tipografia e uma ficha técnica (`.ficha`). Sem escultura, sem faixa de ferramentas correndo e sem rótulos numerados ("01 / …"). Seções separadas por linhas, sem glifos/emoji no lugar de ícones.
 - **O pico** é a cena `#fintrack` ("Como eu construo"): uma requisição real do FinTrack (`POST /api/v1/gastos`) passando por 7 etapas, com o código copiado do repositório público. O rótulo é **Python · Flask**; nunca escreva "Java" nessa cena. Se o código do FinTrack mudar, confira os trechos.
+- **O mecanismo** dessa cena é um relógio em 7 camadas feito no Blender (`tools/mecanismo.py`), em quadros WebP num `<canvas>` criado pelo `script.js`: a rolagem escolhe o quadro, a esfera laranja é a requisição. É decorativo (`aria-hidden`), só baixa perto da cena e não existe com movimento reduzido. Nada de three.js.
 - Movimento concentrado: entrada única do topo, o texto da Yank entrando linha a linha e os contadores dos certificados (`.reveal`, posta pelo `script.js`, nunca no HTML), a engrenagem do `#fintrack` (a cena fica presa e a rolagem acende cada etapa; o script põe a classe `.engrenagem`) e a transição da capa para a página do projeto. Sem JavaScript ou com `prefers-reduced-motion`, a engrenagem é um diagrama estático com as 7 etapas. Não há animação contínua (um teste garante); se algum dia houver, ela precisa de um botão de pausa. Alvos clicáveis não se deslocam no hover.
 - A skill Sites Incríveis tem licença que proíbe publicar os arquivos dela em repositório público: o motor dela **não** entra neste repositório. Tudo é escrito no `script.js`/`style.css` do próprio site.
 - Conteúdo é **dado**, não HTML: projetos, formação e certificados ficam em `dados.js` e são renderizados por `script.js` / `projeto.html`.
@@ -34,13 +35,14 @@ Portfólio pessoal de **João Pedro Ferreira**: estudante de Ciência da Computa
 | `galeria.js` | Lightbox das galerias das páginas de projeto (miniatura → imagem grande em `data-src`) |
 | `404.html` | Página de erro (a Vercel serve sozinha). Usa caminhos absolutos (`/style.css`) |
 | `robots.txt`, `sitemap.xml` | SEO. O `sitemap.xml` é **gerado** junto com as páginas de projeto |
-| `tools/` | Ferramentas que rodam na sua máquina, nunca no site: `importar-projetos.mjs` (traz projetos novos do GitHub), `gerar-paginas.mjs` (Node) e `gerar-imagens.py` (Python + Pillow) |
+| `tools/` | Ferramentas que rodam na sua máquina, nunca no site: `importar-projetos.mjs` (traz projetos novos do GitHub), `gerar-paginas.mjs` (Node), `gerar-imagens.py` (Python + Pillow) e `mecanismo.py` (Blender) |
 | `tests/` | Testes automáticos (Playwright + axe-core). Não fazem parte do site |
 | `img/og/<id>.jpg` | **Gerados**: prévias 1200×630 de cada projeto com capa |
 | `dados.js` | **Fonte de verdade do conteúdo**: `projectsData`, `education`, `languages`, `otherCourses`, `journey`, `certificates`. Comentário no topo explica cada campo |
 | `script.js` | Renderiza a grade de projetos, a linha de ferramentas (`stack`, ícones do devicon copiados para `img/ferramentas/`, sem CDN), formação, trajetória, certificados (filtros + lightbox), formulário de contato, as entradas ao rolar e a engrenagem do `#fintrack` |
 | `style.css` | Todo o CSS. Seções no fim: página de projeto, formação, certificados |
 | `img/projetos/<id>/` | Capturas em WebP e vídeos MP4 de cada projeto. Vídeo pesado ganha `demo-previa.mp4` (até 1,5 MB, sem áudio; campo `video.preview` do `dados.js`), que é o que toca ao passar o mouse no cartão. Um teste confere o tamanho. Ao trocar uma captura, dê um nome novo ao arquivo: o navegador guarda `/img/` por até 8 dias e quem já visitou o site continuaria vendo a antiga |
+| `img/mecanismo/` | **Gerados**: quadros da cena `#fintrack` (`desktop/` 97, `celular/` 49; múltiplos de 16 são as paradas das etapas). Teto de 4 MB e 1,5 MB, com teste. Ao refazer, troque o nome da pasta (cache de `/img/`) |
 | `img/ferramentas/` | Ícones SVG das ferramentas (devicon, licença MIT em `LICENSE-devicon.txt`), um por item do `stack` |
 | `fonts/` | Inter Tight e JetBrains Mono em woff2 variável, subconjunto `latin` (cobre o português), com a licença OFL ao lado. O `@font-face` fica no topo do `style.css`; o `preload` da Inter Tight está no `<head>` de todas as páginas (e no gerador). Cache de 1 ano (`immutable`): ao trocar um arquivo, mude o nome |
 | `favicon.svg`, `apple-touch-icon.png` | Ícones do site. Próprios: nada de ícone vindo do GitHub |
@@ -91,6 +93,18 @@ Jogos sem site precisam das capturas na pasta `.portfolio/`. Nunca publique foto
 python3 -c "from PIL import Image; im=Image.open('in.png').convert('RGB'); im.thumbnail((1280,1280)); im.save('out.webp','WEBP',quality=78,method=6)"
 # Vídeo → MP4 H.264 leve, com faststart
 ffmpeg -i in.mp4 -vf "scale=960:-2,fps=24" -c:v libx264 -preset slow -crf 31 -an -movflags +faststart out.mp4
+```
+
+Mecanismo do FinTrack (Blender 5.x, cerca de 10 min numa RTX 3060; `QUADROS` é uma pasta temporária):
+
+```bash
+blender -b --factory-startup -P tools/mecanismo.py -- QUADROS --largura 800
+for n in $(seq -f %03g 0 96); do   # desktop: todos os quadros
+  ffmpeg -nostdin -v error -y -i QUADROS/$n.png -vf crop=580:1200:110:0 -c:v libwebp -quality 72 img/mecanismo/desktop/$n.webp
+done
+for n in $(seq -f %03g 0 2 96); do # celular: só os pares, com o mesmo número no nome
+  ffmpeg -nostdin -v error -y -i QUADROS/$n.png -vf crop=580:1200:110:0,scale=340:704 -c:v libwebp -quality 72 img/mecanismo/celular/$n.webp
+done
 ```
 
 Mantenha cada arquivo abaixo de 10 MB (limite prático do upload pelo navegador) e o repositório enxuto.
