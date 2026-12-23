@@ -655,6 +655,91 @@ for (const [nome, opcoes] of [["desktop", {}], ["celular", { celular: true }]]) 
   });
 }
 
+// ---------- O mecanismo em 3D da cena ----------
+
+const irNaCena = (page, etapa) =>
+  page.evaluate((e) => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const t = document.querySelector(".ft-trilho");
+    const p = document.querySelector(".ft-palco");
+    const topo = t.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(p).top);
+    scrollTo(0, topo + ((t.offsetHeight - p.offsetHeight) * (e - 1)) / 6);
+  }, etapa);
+
+for (const [nome, opcoes, pasta] of [["desktop", {}, "desktop"], ["celular", { celular: true }, "celular"]]) {
+  test(`mecanismo (${nome}): só baixa perto da cena; a rolagem escolhe o quadro, na ida e na volta`, async () => {
+    const { page, contexto, erros, respostasRuins } = await abrir("/", opcoes);
+    const pedidos = [];
+    page.on("request", (r) => r.url().includes("/img/mecanismo/") && pedidos.push(r.url()));
+    await page.waitForTimeout(500);
+    assert.equal(pedidos.length, 0, "no topo da página, nenhum quadro é baixado");
+    for (const etapa of [1, 5, 7, 3]) {
+      await irNaCena(page, etapa);
+      await page.waitForFunction((q) => document.querySelector(".ft-mecanismo").dataset.quadro === String(q), (etapa - 1) * 16, { timeout: 8000 });
+    }
+    const r = await page.$eval(".ft-mecanismo", (c) => ({
+      oculto: c.getAttribute("aria-hidden"),
+      pintado: c.getContext("2d").getImageData(c.width / 2, c.height / 4, 1, 1).data[3] > 0,
+    }));
+    await contexto.close();
+    assert.deepEqual(r, { oculto: "true", pintado: true });
+    assert.ok(pedidos.length >= 7 && pedidos.every((u) => u.includes(`/mecanismo/${pasta}/`)), "cada tela baixa só a versão dela");
+    assert.deepEqual([erros, respostasRuins], [[], []]);
+  });
+}
+
+for (const [largura, altura] of [[1440, 900], [1366, 768], [1200, 800], [1024, 768], [800, 1100], [390, 844], [375, 667], [360, 740], [844, 390]]) {
+  test(`mecanismo (${largura}×${altura}): não cobre o código nem as etapas e cabe na tela`, async () => {
+    const contexto = await navegador.newContext({ viewport: { width: largura, height: altura } });
+    const page = await contexto.newPage();
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+    await page.goto(servidor.url + "/");
+    const problemas = [];
+    for (let etapa = 1; etapa <= 7; etapa++) {
+      await irNaCena(page, etapa);
+      await page.waitForTimeout(120);
+      problemas.push(...(await page.evaluate((n) => {
+        const c = document.querySelector(".ft-mecanismo").getBoundingClientRect();
+        const bate = (r) => r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1;
+        const ruins = [];
+        const ativa = document.querySelector('.etapa[aria-current="step"]');
+        for (const e of [ativa.querySelector("pre"), ativa.querySelector("p"), ...document.querySelectorAll(".etapa-num")]) {
+          if (c.height && bate(e.getBoundingClientRect())) ruins.push(`etapa ${n}: cobre ${e.tagName}`);
+        }
+        if (c.height && (c.top < 0 || c.bottom > innerHeight || c.right > innerWidth)) ruins.push(`etapa ${n}: fora da tela`);
+        const pre = ativa.querySelector("pre").getBoundingClientRect();
+        if (ativa.querySelector("p").getBoundingClientRect().top < document.querySelector(".nav").getBoundingClientRect().bottom) ruins.push(`etapa ${n}: texto embaixo do menu`);
+        if (pre.bottom > innerHeight || pre.top < 0) ruins.push(`etapa ${n}: código cortado`);
+        return ruins;
+      }, etapa)));
+    }
+    await contexto.close();
+    assert.deepEqual(problemas, []);
+  });
+}
+
+test("mecanismo: com movimento reduzido, nem existe nem baixa quadros", async () => {
+  const contexto = await navegador.newContext({ ...DESKTOP, reducedMotion: "reduce" });
+  const page = await contexto.newPage();
+  const pedidos = [];
+  page.on("request", (r) => r.url().includes("/img/mecanismo/") && pedidos.push(r.url()));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(servidor.url + "/");
+  await page.locator("#fintrack").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const existe = await page.locator(".ft-mecanismo").count();
+  await contexto.close();
+  assert.deepEqual([existe, pedidos.length], [0, 0]);
+});
+
+test("mecanismo: todos os quadros existem e o peso fica no teto (4 MB no desktop, 1,5 MB no celular)", () => {
+  for (const [pasta, salto, teto] of [["desktop", 1, 4e6], ["celular", 2, 1.5e6]]) {
+    let total = 0;
+    for (let i = 0; i < 97; i += salto) total += statSync(join(RAIZ, "img/mecanismo", pasta, `${String(i).padStart(3, "0")}.webp`)).size;
+    assert.ok(total <= teto, `${pasta}: ${(total / 1e6).toFixed(2)} MB`);
+  }
+});
+
 // ---------- Movimento e interação ----------
 
 test("galeria: botões e setas do teclado passam de imagem; Esc fecha", async () => {
