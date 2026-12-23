@@ -179,6 +179,12 @@ const projectsData = [
       `${P}/fintrack/recorrentes.webp`,
       `${P}/fintrack/ia.webp`,
     ],
+    video: {
+      src: `${P}/fintrack/demo.mp4`,
+      preview: `${P}/fintrack/demo-previa.mp4`,
+      poster: `${P}/fintrack/capa-video.webp`,
+      caption: "Em 28 segundos: o dinheiro do mês dividido por categoria, um gasto registrado e o aviso de limite na hora. Dados de demonstração.",
+    },
   },
   {
     id: "circulos",
