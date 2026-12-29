@@ -15,6 +15,8 @@
 //   links     [{ label, url }] botões extras (opcional)
 //   image     capa do card (opcional; sem ela aparece o gradiente com as iniciais)
 //   gallery   capturas de tela da página do projeto (opcional)
+//   cena      { cor, frase, texto, legenda, w, h } (opcional): o projeto ganha uma cena grande na página inicial, na ordem
+//             desta lista. O desenho e a animação de cada uma ficam no script.js (cenasExtras), no cenas.js e no style.css.
 //   video     { src, preview, poster, vertical, caption } (opcional). "preview" = clipe curto (até 1,5 MB, sem áudio)
 //             que toca ao passar o mouse no cartão; sem ele, o vídeo completo "src" é baixado na prévia.
 // Projetos com gallery ou video ganham página própria; os outros abrem direto no GitHub.
@@ -48,6 +50,14 @@ const projectsData = [
     repo: "document-flow",
     links: [{ label: "Abrir a demonstração", url: "https://document-flow-three.vercel.app" }],
     color: "linear-gradient(135deg,#17388a,#0a1a3d)",
+    cena: {
+      cor: "#2448d8",
+      frase: "Acha o pagamento que não bate.",
+      texto: "A nota era de R$ 1.000,00 e saíram R$ 1.500,00. O back-end em Java 21 e Spring Boot cruza nota, pedido e pagamento e aplica 18 regras. São 678 testes.",
+      legenda: "Tela da demonstração, com dados inventados.",
+      w: 1280,
+      h: 600,
+    },
     initials: "DF",
     image: `${P}/documentflow/tela-divergencias.webp`,
     imagePosition: "left top",
@@ -83,6 +93,14 @@ const projectsData = [
     tags: ["Python", "YOLOv8", "OpenCV", "PyTorch", "Streamlit"],
     repo: "AutoLeitura",
     color: "linear-gradient(135deg,#f46c38,#b83a12)",
+    cena: {
+      cor: "#b83a12",
+      frase: "Lê o medidor pela foto.",
+      texto: "Em equipe de 5: o YOLOv8 acha o contador na foto e uma CRNN lê os dígitos. Minha parte: os modelos, o pré-processamento com OpenCV, o app e a API com o banco.",
+      legenda: "Foto: dataset word-wheel (Dryad, licença CC0).",
+      w: 700,
+      h: 700,
+    },
     initials: "AL",
     links: [{ label: "App no ar", url: "https://autoleitura.streamlit.app" }],
     image: `${P}/autoleitura/hidrometro.webp`,
@@ -113,6 +131,14 @@ const projectsData = [
     tags: ["Python", "Streamlit", "Gemini", "pandas", "pytest"],
     repo: "feedback-radar",
     color: "linear-gradient(135deg,#b4473a,#5a1a14)",
+    cena: {
+      cor: "#6f2019",
+      frase: "Transforma opinião em prioridade.",
+      texto: "Projeto acadêmico em Python: classifica cada avaliação de cliente com IA generativa e mostra o que melhorar primeiro. O impacto de cada tema é calculado pelo código, não pelo modelo.",
+      legenda: "Captura no modo simulado (regras, sem IA), com 43 avaliações fictícias.",
+      w: 900,
+      h: 720,
+    },
     initials: "FR",
     image: `${P}/feedback-radar/painel.webp`,
     gallery: [
@@ -145,6 +171,14 @@ const projectsData = [
     tags: ["Python", "Flask", "PostgreSQL", "SQLite", "pytest"],
     links: [{ label: "Abrir o app", url: "https://controle-financeiro-pessoal-eosin.vercel.app" }],
     color: "linear-gradient(135deg,#2ab3a3,#0d5c54)",
+    cena: {
+      cor: "#0b5048",
+      frase: "Mostra quanto realmente sobra.",
+      texto: "Cartões, parcelas, orçamento e metas em Flask, com previsão de até 12 meses. No ar, com modo demonstração para explorar sem criar conta.",
+      legenda: "Tela do modo demonstração, com dados fictícios.",
+      w: 1280,
+      h: 720,
+    },
     initials: "MB",
     image: `${P}/meu-bolso/inicio.webp`,
     imagePosition: "left top",
