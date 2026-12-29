@@ -9,35 +9,79 @@ const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
 // Ícones do devicon (MIT), copiados para img/ferramentas/ (sem depender de CDN).
 const icon = (name) => `img/ferramentas/${name}.svg`;
 
-// Ferramentas: uma linha compacta de ícones. Java e Spring Boot primeiro (foco em back-end Java).
+// Ferramentas, Java e Spring Boot primeiro (foco em back-end Java).
+// tags: etiquetas do dados.js que contam como uso da ferramenta; provas: usos que não são projeto da grade.
+const YANK = { texto: "Estágio na Yank Solutions", nota: "automações em produção", href: "#experiencia" };
 const stack = [
-  { name: "Java", img: icon("java") },
-  { name: "Spring Boot", img: icon("spring") },
-  { name: "Python", img: icon("python") },
-  { name: "Flask", img: icon("flask") },
-  { name: "MySQL & SQL Server", img: icon("mysql") },
-  { name: "PostgreSQL & SQLite", img: icon("postgresql") },
-  { name: "Redis", img: icon("redis") },
-  { name: "Docker", img: icon("docker") },
-  { name: "Git & GitHub", img: icon("github") },
-  { name: "pytest", img: icon("pytest") },
-  { name: "C#", img: icon("csharp") },
-  { name: "JavaScript", img: icon("javascript") },
-  { name: "HTML & CSS", img: icon("html5") },
-  { name: "Flutter", img: icon("flutter") },
-  { name: "Unity", img: icon("unity") },
-  { name: "YOLOv8 & PyTorch", img: icon("pytorch") },
-  { name: "OpenCV", img: icon("opencv") },
-  { name: "Unreal Engine", img: icon("unrealengine") },
+  { name: "Java", img: icon("java"), tags: ["Java"], provas: [YANK] },
+  { name: "Spring Boot", img: icon("spring"), tags: ["Spring Boot"] },
+  { name: "Python", img: icon("python"), tags: ["Python"] },
+  { name: "Flask", img: icon("flask"), tags: ["Flask"] },
+  {
+    name: "SQL Server",
+    img: icon("banco-de-dados"), // desenho próprio, não é do devicon
+    tags: [],
+    provas: [
+      { texto: "Sistema de avaliação do suporte financeiro", nota: "SQL Server · UNISAGRADO", href: "#experiencia" },
+      { texto: "Aplicação de Banco de Dados Online", nota: "curso de 120 h · Fundação FAT", href: "#certificados" },
+    ],
+  },
+  { name: "PostgreSQL & SQLite", img: icon("postgresql"), tags: ["PostgreSQL", "SQLite"] },
+  { name: "Redis", img: icon("redis"), tags: ["Redis"] },
+  { name: "Docker", img: icon("docker"), tags: ["Docker"] },
+  {
+    name: "Git & GitHub",
+    img: icon("github"),
+    tags: [],
+    provas: [{ texto: "Repositórios públicos", nota: "github.com/joaopferreira7", href: `${GITHUB}?tab=repositories` }],
+  },
+  { name: "pytest", img: icon("pytest"), tags: ["pytest"] },
+  { name: "C#", img: icon("csharp"), tags: ["C#"] },
+  { name: "JavaScript", img: icon("javascript"), tags: ["JavaScript"] },
+  { name: "HTML & CSS", img: icon("html5"), tags: ["HTML", "CSS"] },
+  { name: "Flutter", img: icon("flutter"), tags: ["Flutter"] },
+  { name: "Unity", img: icon("unity"), tags: ["Unity", "Unity 6"] },
+  { name: "YOLOv8 & PyTorch", img: icon("pytorch"), tags: ["YOLOv8", "PyTorch"] },
+  { name: "OpenCV", img: icon("opencv"), tags: ["OpenCV"] },
+  { name: "Unreal Engine", img: icon("unrealengine"), tags: ["Unreal Engine 5"] },
 ];
-document.getElementById("stack").innerHTML = stack
-  .map((t) => `<span class="tool-chip"><img src="${t.img}" alt="" loading="lazy" />${t.name}</span>`)
+const listaStack = document.getElementById("stack");
+listaStack.innerHTML = stack
+  .map((t, i) => `<button type="button" class="tool-chip" data-i="${i}" aria-pressed="false"><img src="${t.img}" alt="" loading="lazy" />${t.name}</button>`)
   .join("");
 
-// ===== Projetos: grade compacta (destaques primeiro) =====
-// A capa leva o mesmo view-transition-name da capa na página do projeto.
+// Tocar numa ferramenta mostra onde ela foi usada: os projetos saem das etiquetas do dados.js.
+function escolherFerramenta(i) {
+  const t = stack[i];
+  [...listaStack.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  const usos = [
+    ...(t.provas || []),
+    ...projectsData
+      .filter((p) => p.tags.some((tag) => t.tags.includes(tag)))
+      .map((p) => ({ texto: p.name, nota: p.kind, href: projectUrl(p), img: p.image?.replace(/\.webp$/, "-thumb.webp"), vertical: p.galleryVertical })),
+  ];
+  document.getElementById("stack-usos").innerHTML = `
+    <h3>${t.name}</h3>
+    <ul>${usos
+      .map((u) => {
+        const fora = /^https?:/.test(u.href) ? ' target="_blank" rel="noopener"' : "";
+        const foto = u.img ? `<img src="${u.img}" alt="" />` : `<span class="uso-sem-foto" aria-hidden="true"></span>`;
+        return `<li><a href="${u.href}"${fora}>${foto}<span><strong>${u.texto}</strong><span>${u.nota || ""}</span></span></a></li>`;
+      })
+      .join("")}</ul>`;
+  document.dispatchEvent(new Event("ferramenta")); // o ponto (cenas.js) vai para baixo da escolhida
+}
+listaStack.addEventListener("click", (e) => {
+  const b = e.target.closest(".tool-chip");
+  if (b) escolherFerramenta(Number(b.dataset.i));
+});
+escolherFerramenta(0);
+
+// ===== Projetos =====
+// A capa leva o mesmo view-transition-name da capa na página do projeto. O nome não pode repetir:
+// quem tem cena leva o nome na cena, não no cartão.
 const estiloCapa = (p) =>
-  [hasPage(p) ? `view-transition-name:capa-${p.id}` : "", p.imagePosition ? `object-position:${p.imagePosition}` : ""]
+  [hasPage(p) && !p.cena ? `view-transition-name:capa-${p.id}` : "", p.imagePosition ? `object-position:${p.imagePosition}` : ""]
     .filter(Boolean)
     .join(";");
 const capa = (p) => {
@@ -48,16 +92,65 @@ const capa = (p) => {
   return p.video ? `<span class="midia${p.video.vertical ? " vertical" : ""}" data-video="${p.video.preview || p.video.src}">${img}</span>` : img;
 };
 const alvo = (p) => `href="${projectUrl(p)}"${hasPage(p) ? "" : ' target="_blank" rel="noopener"'}`;
+
+// ===== Cenas: os projetos com o campo "cena" =====
+// A marca de cada cena (anel, moldura, moeda) vem desenhada no lugar final, em coordenadas da captura.
+// Sem animação ela fica assim; com animação, o cenas.js leva o ponto até ela.
+const PONTO_FINAL = '<span class="ponto-final" aria-hidden="true">.</span>';
+const cenasExtras = {
+  documentflow: { marca: '<ellipse class="marca" pathLength="1" cx="1030" cy="392.5" rx="70" ry="25" />' },
+  autoleitura: {
+    marca: '<path class="marca" pathLength="1" d="M278 290 437 180 467 227 307 332Z" />',
+    texto: `<img class="tira" src="${P}/autoleitura/leitura.webp" width="700" height="268" alt="Recorte do contador com a leitura 00137 e confiança de 88%" loading="lazy" />`,
+  },
+  "feedback-radar": {
+    // tampas sobre as três barras do gráfico: as 43 avaliações caem e formam cada barra
+    quadro: '<span class="tampa" data-n="15"></span><span class="tampa" data-n="17"></span><span class="tampa" data-n="11"></span>',
+  },
+  "meu-bolso": {
+    quadro: `<span class="saldo" aria-hidden="true"><img src="${P}/meu-bolso/inicio.webp" alt="" loading="lazy" /></span><span class="moeda" aria-hidden="true">R$</span>`,
+  },
+};
+const cenas = projectsData.filter((p) => p.cena);
+document.getElementById("palco").innerHTML =
+  cenas
+    .map((p, i) => {
+      const { cor, frase, texto, legenda, w, h } = p.cena;
+      const extra = cenasExtras[p.id] || {};
+      const links = (p.links || []).map((l) => `<a class="btn-cena vazado" href="${l.url}" target="_blank" rel="noopener">${l.label} <span aria-hidden="true">↗</span></a>`);
+      return `
+    <article class="cena cena-${p.id}" id="cena-${p.id}" data-i="${i}" style="--cor:${cor};--w:${w};--h:${h}">
+      <h3 class="cena-nome">${p.name.split(" ").map((x) => `<span>${x}</span>`).join(" ").replace(/<\/span>$/, `${PONTO_FINAL}</span>`)}</h3>
+      <div class="cena-quadro" style="view-transition-name:capa-${p.id}"><div class="camera">
+        <img class="cena-img" src="${p.image}" width="${w}" height="${h}" alt="Captura de tela do ${p.name}" loading="lazy" />
+        ${extra.marca ? `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${extra.marca}</svg>` : ""}${extra.quadro || ""}
+      </div></div>
+      <div class="cena-texto">
+        ${extra.texto || ""}
+        <p class="rotulo">${p.kind}${p.selo ? ` · <span class="selo">${p.selo}</span>` : ""}</p>
+        <p class="cena-frase">${frase}</p>
+        <p>${texto}</p>
+        <div class="cena-links"><a class="btn-cena" href="${projectUrl(p)}">Ver o projeto</a>${links.join("")}</div>
+        <p class="legenda">${legenda}</p>
+      </div>
+    </article>`;
+    })
+    .join("") +
+  `<nav class="palco-indice" aria-label="Projetos em destaque">${cenas.map((p, i) => `<a href="#cena-${p.id}" data-i="${i}">${p.name}</a>`).join("")}</nav>`;
+
+// ===== Grade: os outros projetos =====
 const ordem = [...projectsData.filter((p) => p.featured), ...projectsData.filter((p) => !p.featured)];
+// Na abertura, só o que ainda não apareceu nas cenas; jogos ficam na aba Jogos. Cada área mostra tudo o que é dela.
+const naAbertura = (p) => !p.cena && p.area !== "jogos";
 
 document.getElementById("project-grid").innerHTML = ordem
   .map(
     (p) => `
-    <article class="card" data-area="${p.area || ""}"${p.area === "jogos" ? " hidden" : ""}>
+    <article class="card" data-area="${p.area || ""}"${naAbertura(p) ? "" : " hidden"}>
       <a class="card-capa" ${alvo(p)} tabindex="-1" aria-hidden="true">${capa(p)}</a>
       <div class="card-corpo">
         ${p.kind ? `<span class="rotulo">${p.kind}</span>` : ""}
-        <h3><a ${alvo(p)}>${p.name}${hasPage(p) ? "" : ' <span aria-hidden="true">↗</span>'}</a></h3>
+        <h4><a ${alvo(p)}>${p.name}${hasPage(p) ? "" : ' <span aria-hidden="true">↗</span>'}</a></h4>
         ${p.selo ? `<span class="rotulo selo">${p.selo}</span>` : ""}
         <p class="card-resumo">${p.resumo || p.desc || p.problem}</p>
       </div>
@@ -74,8 +167,7 @@ document.getElementById("project-filters").addEventListener("click", (e) => {
   });
   const area = btn.dataset.area;
   const cartoes = [...document.querySelectorAll("#project-grid .card")];
-  // Jogos só aparecem na aba Jogos; "Todos" mostra o resto.
-  cartoes.forEach((c) => (c.hidden = area === "todos" ? c.dataset.area === "jogos" : c.dataset.area !== area));
+  cartoes.forEach((c, i) => (c.hidden = area === "outros" ? !naAbertura(ordem[i]) : c.dataset.area !== area));
   animarTroca(cartoes.filter((c) => !c.hidden));
 });
 
@@ -298,130 +390,6 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 // Com movimento reduzido os contadores já mostram o valor final.
-
-// ===== Engrenagem da requisição (FinTrack por dentro) =====
-// A cena fica presa e a rolagem empurra a requisição pelas 7 etapas.
-// Sem JavaScript ou com movimento reduzido, fica o diagrama estático do HTML.
-const cena = document.getElementById("fintrack");
-if (cena && !semMovimento) {
-  cena.classList.add("engrenagem");
-  // A sanfona fica toda aberta (sem "name", senão abrir uma fecha as outras); a rolagem escolhe a etapa.
-  cena.querySelectorAll(".etapa details").forEach((d) => {
-    d.removeAttribute("name");
-    d.open = true;
-    d.querySelector("summary").tabIndex = -1; // não abre nem fecha nada aqui: fora da ordem do Tab
-  });
-  cena.addEventListener("click", (e) => {
-    if (e.target.closest(".etapa summary")) e.preventDefault();
-  });
-  const trilho = cena.querySelector(".ft-trilho");
-  const palco = cena.querySelector(".ft-palco");
-  const pacote = cena.querySelector(".ft-pacote");
-  const etapas = [...cena.querySelectorAll(".etapa")];
-  let centros = [];
-  let atual = -1;
-
-  const medir = () => {
-    const base = palco.getBoundingClientRect();
-    centros = etapas.map((e) => {
-      const r = e.querySelector(".etapa-num").getBoundingClientRect();
-      return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top];
-    });
-  };
-  const ativar = (i) => {
-    if (i === atual) return;
-    atual = i;
-    etapas.forEach((e, j) => (j === i ? e.setAttribute("aria-current", "step") : e.removeAttribute("aria-current")));
-  };
-
-  // O mecanismo (Blender, tools/mecanismo.py): a rolagem escolhe o quadro. É decorativo;
-  // o texto e o código das etapas continuam no HTML.
-  const QUADROS = 97;
-  const POR_ETAPA = 16; // os múltiplos de 16 são as paradas
-  const leve = matchMedia("(max-width: 760px)").matches;
-  const salto = leve ? 2 : 1; // no celular, metade dos quadros
-  const tela = document.createElement("canvas");
-  tela.className = "ft-mecanismo";
-  tela.setAttribute("aria-hidden", "true");
-  [tela.width, tela.height] = leve ? [340, 704] : [580, 1200];
-  palco.append(tela);
-  const pincel = tela.getContext("2d");
-  const quadros = [];
-  let desenhado = -1;
-  const desenhar = (pos) => {
-    // para um pouco em cada etapa e acelera entre elas
-    const a = Math.floor(pos);
-    const f = Math.min(1, Math.max(0, (pos - a - 0.2) / 0.6));
-    const alvo = (a + f * f * (3 - 2 * f)) * POR_ETAPA;
-    let melhor = -1;
-    quadros.forEach((_, i) => {
-      if (melhor < 0 || Math.abs(i - alvo) < Math.abs(melhor - alvo)) melhor = i;
-    });
-    if (melhor === desenhado) return;
-    desenhado = melhor;
-    pincel.clearRect(0, 0, tela.width, tela.height);
-    pincel.drawImage(quadros[melhor], 0, 0, tela.width, tela.height);
-    tela.dataset.quadro = melhor;
-  };
-  const baixar = async (i) => {
-    const img = new Image();
-    img.src = `img/mecanismo/${leve ? "celular" : "desktop"}/${String(i).padStart(3, "0")}.webp`;
-    try {
-      await img.decode();
-      quadros[i] = img;
-      pedir();
-    } catch {
-      // quadro que não veio: fica o mais próximo já carregado
-    }
-  };
-  const carregar = async () => {
-    const todos = Array.from({ length: QUADROS }, (_, i) => i);
-    // primeiro as 7 paradas; o resto preenche o caminho entre elas
-    await Promise.all(todos.filter((i) => i % POR_ETAPA === 0).map(baixar));
-    if (navigator.connection?.saveData) return;
-    const fila = todos.filter((i) => i % POR_ETAPA && i % salto === 0);
-    const puxar = async () => {
-      while (fila.length) await baixar(fila.shift());
-    };
-    await Promise.all(Array.from({ length: 6 }, puxar));
-  };
-  new IntersectionObserver(
-    (entradas, io) => {
-      if (!entradas.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      carregar();
-    },
-    { rootMargin: "60% 0px" }
-  ).observe(cena);
-
-  let pedido = 0;
-  const atualizar = () => {
-    pedido = 0;
-    // progresso 0 → 1: quanto o trilho já passou por baixo do palco preso
-    const presoEm = parseFloat(getComputedStyle(palco).top) || 0;
-    const curso = trilho.offsetHeight - palco.offsetHeight;
-    const p = Math.min(1, Math.max(0, (presoEm - trilho.getBoundingClientRect().top) / curso));
-    const pos = p * (etapas.length - 1);
-    ativar(Math.round(pos));
-    desenhar(pos);
-    const a = Math.floor(pos);
-    const b = Math.min(a + 1, etapas.length - 1);
-    const f = pos - a;
-    if (!centros.length) medir();
-    const x = centros[a][0] + (centros[b][0] - centros[a][0]) * f;
-    const y = centros[a][1] + (centros[b][1] - centros[a][1]) * f;
-    pacote.style.setProperty("--px", `${(x - 4.5).toFixed(1)}px`);
-    pacote.style.setProperty("--py", `${(y - 4.5).toFixed(1)}px`);
-  };
-  const pedir = () => (pedido ||= requestAnimationFrame(atualizar));
-  addEventListener("scroll", pedir, { passive: true });
-  addEventListener("resize", () => {
-    medir();
-    pedir();
-  });
-  medir();
-  atualizar();
-}
 
 // Prévia muda do vídeo ao passar o mouse na capa
 if (!semMovimento && matchMedia("(hover: hover) and (pointer: fine)").matches) {

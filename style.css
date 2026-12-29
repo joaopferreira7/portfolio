@@ -19,7 +19,7 @@
   src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* Escala de letras: 12, 14, 16, 18, 24 e 44 px, mais os dois títulos fluidos (seção e nome). Nada abaixo de 12. */
+/* Escala de letras: 12, 14, 16, 18 e 24 px, mais três títulos fluidos (seção, nome da cena e nome). Nada abaixo de 12. */
 :root {
   --bg: #f1f0ec;
   --surface: #e8e6e0;
@@ -37,6 +37,7 @@
   --radius: 4px;
   --pad: 32px;
   --nav-h: 72px;
+  --lado: max(var(--pad), calc((100% - 1180px) / 2)); /* margem lateral das seções, que vão de ponta a ponta */
   --font: "Inter Tight", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --ease: cubic-bezier(.16, 1, .3, 1);
@@ -44,7 +45,9 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scrollbar-color: #b9b7b0 var(--bg); }
+html.chegando { scroll-behavior: auto; overflow-anchor: none; }
 body {
+  overflow-x: clip; /* clip, não hidden: hidden quebraria as cenas presas (sticky) */
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
@@ -58,6 +61,9 @@ a { color: inherit; }
 img { display: block; max-width: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ponto { color: var(--accent); }
+/* O ponto final redondo, que atravessa o site. O caractere continua no texto, transparente. */
+.ponto-final { position: relative; display: inline-block; width: .2em; color: transparent; letter-spacing: 0; }
+.ponto-final::after { content: ""; position: absolute; left: .035em; bottom: .2em; width: .155em; height: .155em; border-radius: 50%; background: var(--accent); }
 /* Link "Pular para o conteúdo": só aparece quando recebe o foco do teclado. */
 .skip {
   position: fixed;
@@ -85,12 +91,19 @@ img { display: block; max-width: 100%; }
   align-items: center;
   gap: 8px;
   min-height: var(--nav-h);
-  padding: 0 max(var(--pad), calc((100% - 1180px) / 2));
+  padding: 0 var(--pad);
   background: rgba(241, 240, 236, .9);
   backdrop-filter: saturate(140%) blur(14px);
   -webkit-backdrop-filter: saturate(140%) blur(14px);
   border-bottom: 1px solid var(--line);
+  transition: background .35s, border-color .35s, color .35s;
 }
+/* Enquanto as cenas dos projetos ocupam a tela, o menu veste a cor da cena (cenas.js) */
+.nav.na-cena { background: var(--cor-cena); border-color: transparent; color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nav.na-cena .ponto, .nav.na-cena .nav-links a { color: #fff; }
+.nav.na-cena .nav-links a.active:not(.nav-cta) { background: rgba(255, 255, 255, .16); }
+.nav.na-cena .nav-links .nav-cta { border-color: #fff; }
+.nav.na-cena .nav-links .nav-cta:hover { background: #fff; color: var(--text); }
 .nav-brand { display: inline-flex; align-items: center; min-height: 40px; font-size: 24px; font-weight: 600; letter-spacing: -0.04em; text-decoration: none; }
 .nav-toggle { display: none; }
 .nav-links { flex: 1; display: flex; align-items: center; gap: 2px; }
@@ -117,7 +130,7 @@ img { display: block; max-width: 100%; }
 .nav-links .nav-cta:hover { background: var(--text); color: var(--bg); }
 
 /* ---------- Layout ---------- */
-.layout { max-width: calc(1180px + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad) 32px; }
+.layout { padding-bottom: 32px; }
 main { min-width: 0; }
 
 /* ---------- Botões e rótulos ---------- */
@@ -158,7 +171,7 @@ main { min-width: 0; }
 a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 
 /* ---------- Seções ---------- */
-.section { padding: 112px 0; border-top: 1px solid var(--line); scroll-margin-top: var(--nav-h); }
+.section { padding: 112px var(--lado); border-top: 1px solid var(--line); scroll-margin-top: var(--nav-h); }
 .title {
   font-size: clamp(34px, 4.4vw, 56px);
   font-weight: 600;
@@ -174,38 +187,48 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 24px; }
 
 /* =====================================================================
-   Cena 1 — topo: nome e ficha técnica
+   Cena 1 — o nome ocupa a tela
    ===================================================================== */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 64px;
-  align-items: end;
-  padding: calc(var(--nav-h) + 96px) 0 96px;
+  display: flex; flex-direction: column;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 1.5svh) var(--pad) 0;
   scroll-margin-top: 0;
 }
-.hero-name {
-  font-size: clamp(48px, 7vw, 96px);
+.hero-palco { position: relative; margin: auto 0; cursor: crosshair; }
+.hero-name, .raio-nome {
+  font-size: min(19.6vw, 35svh);
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  margin: 18px 0 20px;
-  text-wrap: balance;
+  line-height: .86;
+  letter-spacing: -0.04em;
+  margin-left: -.055em; /* o "J" encosta na margem */
+  white-space: nowrap;
 }
-.hero-role { font-size: clamp(18px, 2vw, 24px); font-weight: 500; letter-spacing: -0.02em; margin-bottom: 14px; }
+.linha-nome { display: block; }
+.letra { display: inline-block; will-change: transform; }
+
+/* A lente: por dentro do nome há código. As duas camadas são só enfeite (aria-hidden), criadas pelo cenas.js. */
+.raio { position: absolute; inset: -40px calc(-1 * var(--pad)); overflow: hidden; background: var(--ink); clip-path: circle(0 at 0 0); pointer-events: none; }
+.raio pre { position: absolute; inset: 0; padding: 12px var(--pad); columns: 2; column-gap: 0; font-family: var(--mono); font-size: 14px; line-height: 1.45; color: #f0a27a; white-space: pre; overflow: hidden; }
+.raio-nome { position: absolute; left: var(--pad); top: 40px; color: rgba(241, 240, 236, .1); -webkit-text-stroke: 1.5px rgba(241, 240, 236, .75); }
+.raio-nome .ponto-final { -webkit-text-stroke: 0; }
+.lente { position: absolute; left: 0; top: 0; border: 4px solid var(--accent); border-radius: 50%; pointer-events: none; }
+.na-lente .hero-name .ponto-final::after, .viaja .hero-name .ponto-final::after { visibility: hidden; }
+
+.hero-base { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; padding: 20px 0; }
+.hero-role { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+.hero-base .lead { max-width: 64ch; line-height: 1.5; }
+.hero-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.hero-acoes .rotulo { flex-basis: 100%; text-align: right; }
+.hero-acoes .cta { margin: 0; }
 .social { display: flex; gap: 6px; }
-.social a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s; }
+.social a { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s; }
 .social a:hover { border-color: var(--text); }
 .social svg { width: 18px; height: 18px; fill: var(--text); }
 
-.ficha { border-top: 2px solid var(--text); }
-.ficha > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
-.ficha dt { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); padding-top: 3px; }
-.ficha dd { font-size: 16px; }
-
-/* Entrada do topo: só deslocamento, o texto nunca fica invisível */
-@keyframes settle { from { transform: translateY(14px); } to { transform: none; } }
-.intro { animation: settle .9s var(--ease) both; animation-delay: calc(var(--d) * 90ms); }
+.ficha { display: grid; grid-template-columns: 1fr 1fr 1.5fr 1.2fr .6fr; gap: 24px; padding: 14px 0 20px; border-top: 2px solid var(--text); }
+.ficha dt { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.ficha dd { font-size: 14px; line-height: 1.45; margin-top: 2px; }
 
 /* =====================================================================
    Cena 2 — Yank
@@ -213,13 +236,13 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .yank { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; padding-top: 28px; border-top: 2px solid var(--text); }
 .yank-meta h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin-top: 10px; }
 .tl-org { color: var(--text); font-size: 14px; font-weight: 500; margin-top: 4px; }
-.yank-texto .linha { font-size: 18px; line-height: 1.55; max-width: 56ch; }
-.yank-texto .linha + .linha { margin-top: 14px; }
+.yank-texto .linha { font-size: 24px; font-weight: 500; line-height: 1.4; letter-spacing: -0.015em; max-width: 40ch; }
+.yank-texto .linha + .linha { margin-top: 40px; }
+/* O trilho: o ponto desce por ele enquanto a pessoa lê o que o João faz com os robôs em produção */
+.yank-texto { position: relative; padding-left: 40px; }
+.yank-texto::before, .yank-texto::after { content: ""; position: absolute; left: 0; top: 14px; bottom: 0; width: 1px; background: var(--muted); }
+.yank-texto::after { width: 3px; left: -1px; background: var(--accent); transform-origin: top; transform: scaleY(var(--andou, 1)); }
 .yank-texto .tags { margin-top: 24px; }
-
-.tools-small { display: flex; flex-wrap: wrap; gap: 8px; }
-.tool-chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; }
-.tool-chip img { width: 28px; height: 28px; padding: 4px; border-radius: var(--radius); background: #fff; }
 
 .outras-exp { list-style: none; border-bottom: 1px solid var(--line); }
 .outras-exp li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 22px 0; border-top: 1px solid var(--line); }
@@ -229,10 +252,13 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .tl-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--accent); font-size: 14px; font-weight: 500; }
 
 /* =====================================================================
-   Cena 3 (pico) — FinTrack por dentro
+   FinTrack por dentro (página projetos/fintrack.html, engrenagem.js)
    Base: diagrama estático (sem JavaScript, movimento reduzido).
    .engrenagem (posta pelo script.js): a cena fica presa e a rolagem empurra a requisição.
    ===================================================================== */
+/* Mais larga que a coluna da página: o mecanismo e o código precisam do espaço */
+.page .fintrack { margin: 72px calc((100% - min(1180px, 100vw - 2 * var(--pad))) / 2) 0; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: var(--nav-h); }
+.page .fintrack .title { font-size: clamp(34px, 4.4vw, 56px); line-height: 1.05; margin: 14px 0 48px; }
 .ft-cabeca { margin-bottom: 56px; }
 .ft-cabeca .title { margin-top: 14px; }
 .ft-etapas { list-style: none; }
@@ -281,7 +307,6 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 /* O navegador troca a fonte de <code> pela monoespaçada do sistema: herda a do <pre>. */
 .etapa pre code { font: inherit; }
 .ft-pacote { display: none; }
-.ft-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
 
 .engrenagem .ft-trilho { position: relative; height: 560vh; }
 .engrenagem .ft-palco {
@@ -327,8 +352,128 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 }
 
 /* =====================================================================
-   Cena 4 — projetos em grade
+   Cena 3 (pico) — o ponto trabalha em cada projeto
+   Base: um bloco colorido por projeto, um embaixo do outro, com a marca já no lugar
+   (celular, sem animação). .viaja .palco (cenas.js): uma cena abre dentro da outra.
    ===================================================================== */
+.projetos { scroll-margin-top: 0; }
+.cena {
+  position: relative;
+  display: grid; gap: 24px 48px; align-content: center;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 20px) var(--pad) 72px;
+  background: var(--cor); color: #fff;
+}
+.cena-nome { font-size: min(11vw, 20svh); font-weight: 600; line-height: .9; letter-spacing: -0.045em; margin-left: -.04em; }
+.cena-nome > span { white-space: nowrap; }
+.cena-autoleitura .ponto-final::after, .cena-feedback-radar .ponto-final::after { background: #fff; } /* laranja some nesses fundos */
+.cena-texto { align-self: end; max-width: 46ch; }
+.cena-texto .rotulo, .cena-texto p { color: #fff; }
+.cena-frase { font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; margin: 8px 0 10px; }
+.cena-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 14px; }
+.btn-cena { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 1px solid #fff; border-radius: var(--radius); background: #fff; color: var(--text); font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
+.btn-cena.vazado { background: transparent; color: #fff; }
+.btn-cena:hover { background: transparent; color: #fff; }
+.btn-cena.vazado:hover { background: #fff; color: var(--text); }
+.cena :focus-visible, .palco-indice :focus-visible, .na-cena :focus-visible { outline-color: #fff; }
+.cena-texto .legenda { font-size: 14px; }
+
+.cena-quadro { position: relative; justify-self: center; width: 100%; aspect-ratio: var(--w) / var(--h); overflow: hidden; border-radius: 8px; background: rgba(0, 0, 0, .2); }
+.camera { position: absolute; inset: 0; container-type: inline-size; }
+.cena-img { width: 100%; height: 100%; object-fit: cover; }
+.cena-documentflow .cena-img { object-position: top; } /* a parte de baixo da captura é vazia: h menor no dados.js */
+.camera svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.marca { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linejoin: round; }
+.cena-autoleitura .marca { stroke: #fff; stroke-width: 7; }
+.tira { width: min(100%, 360px); height: auto; margin-bottom: 22px; border-radius: 6px; }
+/* Feedback Radar: tampas da cor do fundo da captura sobre as barras. Em repouso, abertas (o gráfico aparece). */
+.tampa { position: absolute; bottom: 8.2%; width: 10.6%; background: #fcfaf7; transform-origin: top; transform: scaleY(0); }
+.tampa:nth-of-type(1) { left: 11.75%; height: 31.6%; }
+.tampa:nth-of-type(2) { left: 24.6%; height: 35.8%; }
+.tampa:nth-of-type(3) { left: 37.45%; height: 23.4%; }
+/* Meu Bolso: o cartão "Livre para gastar" da própria captura se levanta com a moeda no canto */
+.saldo { position: absolute; left: 41.17%; top: 62.9%; width: 18.05%; height: 20%; overflow: hidden; border-radius: 1cqw; transform: scale(1.35); box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .55); }
+.saldo img { position: absolute; max-width: none; width: 554%; left: -228.1%; top: -314.5%; }
+.moeda { position: absolute; left: 59%; top: 57%; display: grid; place-items: center; width: 6.4cqw; height: 6.4cqw; border-radius: 50%; background: var(--accent); box-shadow: inset 0 0 0 .4cqw #ffb380; color: #fff; font-size: 14px; font-weight: 600; }
+.palco-indice { display: none; }
+
+@media (min-width: 961px) {
+  /* altura que sobra para a captura, tirando menu, nome e respiros */
+  .cena { --livre: calc(100svh - var(--nav-h) - min(10vw, 18svh) - 130px); }
+  .cena-documentflow { grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); }
+  .cena-documentflow .cena-nome { grid-column: 1 / -1; }
+  .cena-documentflow .cena-quadro { grid-column: 2; grid-row: 2; justify-self: end; width: min(100%, calc(var(--livre) * 2.13)); }
+  .cena-documentflow .cena-texto { grid-column: 1; grid-row: 2; }
+
+  .cena-autoleitura { grid-template-columns: 35vw minmax(0, 1fr); }
+  .cena-autoleitura .cena-quadro { position: absolute; left: 0; top: 0; bottom: 0; width: 37vw; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .cena-autoleitura .cena-nome, .cena-autoleitura .cena-texto { grid-column: 2; }
+
+  .cena-feedback-radar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .cena-feedback-radar .cena-nome { grid-column: 1; }
+  .cena-feedback-radar .cena-nome > span { display: block; }
+  .cena-feedback-radar .cena-quadro { grid-column: 2; grid-row: 1 / 3; align-self: center; justify-self: end; width: min(100%, calc((100svh - var(--nav-h) - 100px) * 1.25)); }
+
+  .cena-meu-bolso { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+  .cena-meu-bolso .cena-quadro { grid-column: 1; grid-row: 1; justify-self: start; width: min(100%, calc(var(--livre) * 1.778)); }
+  .cena-meu-bolso .cena-texto { grid-column: 2; grid-row: 1; }
+  .cena-meu-bolso .cena-nome { grid-column: 1 / -1; justify-self: end; }
+}
+
+@media (min-width: 1600px) {
+  .cena-texto p:not(.rotulo, .cena-frase, .legenda) { font-size: 18px; }
+}
+
+/* Notebook com a barra do navegador aberta (1366×641, 1536×730): tudo mais compacto */
+@media (min-width: 961px) and (max-height: 760px) {
+  .cena { gap: 14px 40px; padding: calc(var(--nav-h) + 8px) var(--pad) 60px; --livre: calc(100svh - var(--nav-h) - min(10vw, 16svh) - 96px); }
+  .cena-nome { font-size: min(10.4vw, 16svh); }
+  .cena-frase { margin: 4px 0 6px; }
+  .cena-texto p:not(.rotulo, .cena-frase) { font-size: 14px; line-height: 1.5; }
+  .cena-links { margin: 12px 0 8px; }
+  .btn-cena { min-height: 40px; padding: 8px 16px; }
+  .tira { width: 230px; margin-bottom: 12px; }
+  .hero-name, .raio-nome { font-size: min(19.6vw, 31svh); }
+  .hero-base { padding: 12px 0; }
+  .hero-base .lead { font-size: 16px; }
+}
+
+/* --- Com o ponto em viagem (desktop, animação ligada) --- */
+.viaja .palco { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.viaja .cena { position: absolute; inset: 0; min-height: 0; clip-path: circle(0 at 50% 50%); }
+.viaja .cena-nome .ponto-final::after, .viaja .contato-titulo .ponto-final::after { visibility: hidden; }
+.viaja .marca, .viaja .moeda { visibility: hidden; }
+.viaja .camera { transform: scale(var(--zoom, 1)); transform-origin: var(--foco, 50% 50%); }
+.viaja .cena-documentflow { --foco: 88% 66%; }
+.viaja .cena-autoleitura { --foco: 53% 37%; }
+.viaja .tampa { transform: none; }
+.viaja .achou .tampa { visibility: hidden; }
+.viaja .saldo { transform: none; box-shadow: none; opacity: 0; transition: transform .5s var(--ease), box-shadow .5s, opacity .1s; }
+.viaja .achou .saldo { transform: scale(1.35); box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .55); opacity: 1; }
+.viaja .tira { clip-path: inset(0 100% 0 0); transition: clip-path .7s var(--ease); }
+.viaja .achou .tira { clip-path: inset(0); }
+.viaja .cena-autoleitura .cena-img { filter: grayscale(1) brightness(.75); transition: filter .5s; }
+.viaja .cena-autoleitura.achou .cena-img { filter: none; }
+.viaja .palco-indice { position: absolute; right: var(--pad); bottom: 14px; z-index: 2; display: flex; gap: 4px; visibility: hidden; }
+.viaja .na-tela .palco-indice { visibility: visible; }
+.palco-indice a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--radius); color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; }
+.palco-indice a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.palco-indice a[aria-current] { background: rgba(255, 255, 255, .2); }
+#ponto { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; }
+
+/* --- Celular: a marca se desenha quando a cena entra (classe .espera posta pelo cenas.js) --- */
+.marca { stroke-dasharray: 1; transition: stroke-dashoffset 1s .35s var(--ease); }
+.espera .marca { stroke-dashoffset: 1; }
+.tampa { transition: transform .9s .35s var(--ease); }
+.espera .tampa { transform: none; }
+.saldo { transition: transform .6s .5s var(--ease); }
+.espera .saldo { transform: none; }
+.moeda { transition: translate .6s .35s cubic-bezier(.5, 0, .9, .6); }
+.espera .moeda { translate: 0 -40cqw; }
+.tira { transition: clip-path .7s 1s var(--ease); }
+.espera .tira { clip-path: inset(0 100% 0 0); }
+
+/* ---------- Os outros projetos, em grade ---------- */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; margin-bottom: 48px; }
 .card { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .card[hidden] { display: none; }
@@ -340,11 +485,38 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .card:hover .midia .card-thumb { transform: none; }
 .thumb-empty { display: grid; place-items: center; font-family: var(--mono); font-size: 24px; font-weight: 500; color: var(--soft); }
 .card-corpo { display: flex; flex-direction: column; gap: 4px; }
-.card h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
-.card h3 a { text-decoration: none; }
-.card h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card h4 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.card h4 a { text-decoration: none; }
+.card h4 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .card-resumo { color: var(--soft); font-size: 16px; }
 .card-corpo .selo { color: var(--text); }
+
+/* =====================================================================
+   Cena 4 — habilidades: a ferramenta e a prova de uso
+   ===================================================================== */
+.hab { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.hab-lista { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.tool-chip {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 0 6px;
+  border: 0; background: none; color: var(--soft); cursor: pointer;
+  font: inherit; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; text-align: left;
+  transition: color .2s;
+}
+.tool-chip:hover, .tool-chip[aria-pressed="true"] { color: var(--text); }
+.tool-chip[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: 2px; background: var(--accent); }
+.ponto-na-lista .tool-chip::after { visibility: hidden; }
+.tool-chip img { width: 28px; height: 28px; }
+.hab-usos { position: sticky; top: calc(var(--nav-h) + 24px); min-height: 420px; padding-top: 18px; border-top: 2px solid var(--text); }
+.hab-usos h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; }
+.hab-usos ul { list-style: none; }
+.hab-usos a { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.hab-usos a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.hab-usos img, .uso-sem-foto { flex: none; width: 88px; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; border-radius: 3px; background: var(--surface); }
+.uso-sem-foto { background: radial-gradient(circle, var(--accent) 5px, var(--surface) 5.5px); }
+.hab-usos a > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.hab-usos strong { font-weight: 600; }
+.hab-usos a > span:last-child > span { color: var(--soft); font-size: 14px; }
 
 /* =====================================================================
    Cena 5 — formação e certificados
@@ -401,7 +573,7 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 /* ---------- Certificados ---------- */
 .cert-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px; }
 .stat { padding: 18px 0 0; border-top: 2px solid var(--text); }
-.stat strong { display: block; font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.stat strong { display: block; font-size: clamp(34px, 4.4vw, 56px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .stat span { display: block; margin-top: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); line-height: 1.4; }
 .certs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .cert {
@@ -429,6 +601,7 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 /* =====================================================================
    Cena 6 — contato
    ===================================================================== */
+.contato-titulo { max-width: none; margin-left: -.04em; font-size: min(11vw, 20svh, 152px); line-height: .95; letter-spacing: -0.045em; }
 .contato-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
 .contato-info > p:first-child { font-size: 18px; max-width: 34ch; }
 .contato-links { list-style: none; margin: 28px 0 20px; border-bottom: 1px solid var(--line); }
@@ -458,7 +631,7 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .form-note { font-size: 14px; color: var(--soft); }
 .form-note a { color: var(--accent); }
 
-.footer { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; color: var(--soft); font-size: 14px; text-align: center; padding: 28px 0 8px; border-top: 1px solid var(--line); }
+.footer { margin: 0 var(--pad); display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; color: var(--soft); font-size: 14px; text-align: center; padding: 28px 0 8px; border-top: 1px solid var(--line); }
 .nav-brand-mini { color: var(--text); font-size: 16px; font-weight: 600; letter-spacing: -0.04em; }
 
 /* ---------- Entrada ao rolar (a classe é posta pelo script.js) ---------- */
@@ -543,7 +716,16 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
   .nav-links a:first-child, .nav-links .nav-cta { margin-left: 0; }
   .nav-links .nav-cta { margin-top: 6px; justify-content: center; }
 
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding: calc(var(--nav-h) + 56px) 0 72px; }
+  .hero-base { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px 0; }
+  .hero-acoes { justify-content: flex-start; }
+  .hero-acoes .rotulo { text-align: left; }
+  .ficha { grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+  .cena { min-height: 0; padding: 56px var(--pad); }
+  .cena-nome { font-size: 14.2vw; }
+  .contato-titulo { font-size: 11.6vw; }
+  .cena-autoleitura .cena-quadro, .cena-feedback-radar .cena-quadro { max-width: 640px; justify-self: start; }
+  .hab { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .hab-usos { position: static; }
   .yank { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .outras-exp li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -585,11 +767,20 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 
 @media (max-width: 640px) {
   :root { --pad: 16px; }
-  .section { padding: 80px 0; }
+  .section { padding: 80px var(--lado); }
   .title { font-size: clamp(30px, 8.6vw, 40px); margin-bottom: 36px; }
   .sec-lead { margin-top: -20px; font-size: 16px; }
-  .hero-name { font-size: clamp(42px, 12.5vw, 60px); }
-  .ficha > div { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
+  .hero-name, .raio-nome { font-size: 25.6vw; line-height: .84; }
+  .palavra { display: block; }
+  .raio pre { columns: 1; font-size: 12px; }
+  .hero-base .lead { font-size: 16px; }
+  .yank-texto { padding-left: 24px; }
+  .yank-texto .linha { font-size: 18px; }
+  .yank-texto .linha + .linha { margin-top: 24px; }
+  .hab-lista { gap: 6px 20px; }
+  .tool-chip { font-size: 18px; min-height: 44px; }
+  .hab-usos { min-height: 340px; }
+  .moeda { font-size: 12px; width: 32px; height: 32px; }
   .etapa pre { font-size: 12px; padding: 12px 14px; }
   .etapa details > .etapa-det { padding-left: 0; }
   .cards { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--line); }
@@ -597,13 +788,12 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
   .card-capa { flex: none; width: 96px; aspect-ratio: 1; }
   .card-corpo .rotulo { display: none; } /* no celular, o tipo do projeto sai: nome e resumo bastam */
   .card-corpo .rotulo.selo { display: block; } /* o selo (código privado, em andamento) fica */
-  .card h3 { font-size: 18px; }
+  .card h4 { font-size: 18px; }
   .card-resumo { font-size: 14px; }
   .contact { grid-template-columns: minmax(0, 1fr); padding: 18px; }
   .edu, .edu-extra, .certs { grid-template-columns: minmax(0, 1fr); }
   .cert-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .stat { padding: 12px 0 0; }
-  .stat strong { font-size: 24px; }
   .journey-year { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .cert-thumb { width: 92px; }
   .page { padding: 96px 16px 32px; }
@@ -618,7 +808,7 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .reveal.visible { opacity: 1; animation: none; }
-  .intro { animation: none !important; }
+  .marca, .tampa, .saldo, .moeda, .tira { transition: none; }
   .card-thumb, .btn, .btn-outline, .next-arrow, .next-project, .etapa-num, .etapa h3 { transition: none; }
   .nav-toggle[aria-expanded="true"] + .nav-links, .lightbox[open], .cert.troca, .card.troca { animation: none; }
   .more summary::before, .etapa summary::after { transition: none; }

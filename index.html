@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="chegando">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,7 +36,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.css?v=2026-12-29b" />
+  <link rel="stylesheet" href="style.css?v=2026-12-29c" />
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -45,8 +45,8 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="#experiencia">Experiência</a>
-      <a href="#fintrack">Como eu construo</a>
       <a href="#projetos">Projetos</a>
+      <a href="#habilidades">Habilidades</a>
       <a href="#formacao">Formação</a>
       <a href="#contato" class="nav-cta">Vamos conversar</a>
     </div>
@@ -54,34 +54,39 @@
 
   <div class="layout">
     <main id="conteudo">
-      <!-- Cena 1: quem é -->
+      <!-- Cena 1: o nome ocupa a tela; o ponto final é a peça que atravessa o site (cenas.js) -->
       <section id="inicio" class="hero">
-        <div class="hero-text">
-          <p class="rotulo intro" style="--d:0">Aberto a novas oportunidades</p>
-          <h1 class="hero-name intro" style="--d:1">João Pedro Ferreira<span class="ponto">.</span></h1>
-          <p class="hero-role intro" style="--d:2">Desenvolvedor back-end e IA</p>
-          <p class="lead intro" style="--d:3">Construo APIs em camadas, com testes e segurança, e aplico IA generativa e visão computacional nos meus projetos. No estágio na Yank Solutions, mantenho automações em Java rodando em produção.</p>
-          <div class="cta intro" style="--d:4">
-            <a class="btn" href="#projetos">Ver projetos</a>
-            <a class="btn-outline" href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Baixar CV (PDF)</a>
+        <div class="hero-palco" id="hero-palco">
+          <h1 class="hero-name"><span class="linha-nome"><span class="palavra">João</span> <span class="palavra">Pedro</span></span> <span class="linha-nome">Ferreira<span class="ponto-final">.</span></span></h1>
+        </div>
+        <div class="hero-base">
+          <div class="hero-text">
+            <p class="hero-role">Desenvolvedor back-end e IA</p>
+            <p class="lead">Construo APIs em camadas, com testes e segurança, e aplico IA generativa e visão computacional nos meus projetos. No estágio na Yank Solutions, mantenho automações em Java rodando em produção.</p>
           </div>
-          <div class="social intro" style="--d:5">
-            <a href="https://github.com/joaopferreira7" target="_blank" rel="noopener" aria-label="GitHub">
-              <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
-            </a>
-            <a href="https://www.linkedin.com/in/joaopedroferreira19" target="_blank" rel="noopener" aria-label="LinkedIn">
-              <svg viewBox="0 0 24 24"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2ZM7.1 20.5H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z"/></svg>
-            </a>
-            <a href="mailto:jpf190617@gmail.com" aria-label="E-mail">
-              <svg viewBox="0 0 24 24"><path d="M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm10 7.2L2.5 6v.3L12 13l9.5-6.7V6L12 11.2Z"/></svg>
-            </a>
+          <div class="hero-acoes">
+            <p class="rotulo">Aberto a novas oportunidades</p>
+            <div class="cta">
+              <a class="btn" href="#projetos">Ver projetos</a>
+              <a class="btn-outline" href="cv-joao-pedro-ferreira.pdf" target="_blank" rel="noopener">Baixar CV (PDF)</a>
+            </div>
+            <div class="social">
+              <a href="https://github.com/joaopferreira7" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+              </a>
+              <a href="https://www.linkedin.com/in/joaopedroferreira19" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2ZM7.1 20.5H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z"/></svg>
+              </a>
+              <a href="mailto:jpf190617@gmail.com" aria-label="E-mail">
+                <svg viewBox="0 0 24 24"><path d="M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm10 7.2L2.5 6v.3L12 13l9.5-6.7V6L12 11.2Z"/></svg>
+              </a>
+            </div>
           </div>
         </div>
-
-        <dl class="ficha intro" style="--d:3">
+        <dl class="ficha">
           <div><dt>Função</dt><dd>Estagiário em Desenvolvimento Java</dd></div>
           <div><dt>Empresa</dt><dd>Yank Solutions · desde 11/2025</dd></div>
-          <div><dt>Formação</dt><dd>Ciência da Computação · UNISAGRADO · previsão de conclusão: 12/2027</dd></div>
+          <div><dt>Formação</dt><dd>Ciência da Computação · UNISAGRADO · conclusão prevista: 12/2027</dd></div>
           <div><dt>Stack</dt><dd>Java · Spring Boot · Python · Flask · SQL</dd></div>
           <div><dt>Local</dt><dd>Bauru, SP</dd></div>
         </dl>
@@ -96,16 +101,13 @@
             <h3>Estagiário em Desenvolvimento Java</h3>
             <p class="tl-org">Yank Solutions · Bauru/SP (presencial)</p>
           </div>
-          <div class="yank-texto">
+          <div class="yank-texto" id="yank-trilho">
             <p class="linha">Faço parte do time de Sustentação, responsável por manter funcionando as automações (RPA) que a empresa entrega aos clientes.</p>
             <p class="linha">No dia a dia, acompanho a execução dos robôs em produção e investigo falhas.</p>
             <p class="linha">Ajusto as automações quando os sistemas ou as regras dos clientes mudam e garanto que os processos automatizados continuem rodando sem interrupção.</p>
             <div class="tags"><span class="tag">Java</span><span class="tag">RPA</span><span class="tag">Sustentação</span><span class="tag">Monitoramento em produção</span></div>
           </div>
         </article>
-
-        <h3 class="subtitle">Ferramentas</h3>
-        <div class="tools-small" id="stack"></div>
 
         <h3 class="subtitle">Outras experiências</h3>
         <ul class="outras-exp">
@@ -145,130 +147,35 @@
         </ul>
       </section>
 
-      <!-- Cena 3 (pico): o FinTrack por dentro. Sem JavaScript ou com movimento reduzido, é um diagrama estático. -->
-      <section id="fintrack" class="section fintrack" aria-labelledby="fintrack-titulo">
-        <header class="ft-cabeca">
-          <p class="rotulo acento">FinTrack · Python · Flask</p>
-          <h2 class="title" id="fintrack-titulo">Uma requisição, sete etapas.</h2>
-          <p class="sec-lead">Por dentro do FinTrack, minha API de finanças pessoais: o caminho real de um gasto novo, do app até o banco, com o código de cada etapa.</p>
-        </header>
-        <div class="ft-trilho">
-          <div class="ft-palco">
-            <span class="ft-pacote" aria-hidden="true"></span>
-            <ol class="ft-etapas">
-              <li class="etapa">
-                <details name="etapa" open>
-                  <summary><span class="etapa-num" aria-hidden="true">1</span><h3>Requisição</h3></summary>
-                  <div class="etapa-det">
-                  <p>O app manda o gasto novo, em JSON, para a API.</p>
-<pre><code><span class="com"># app/api/v1/gastos.py</span>
-POST /api/v1/gastos/
-{ descricao, valor, data?, categoria_id }</code></pre>
-                </div>
-                </details>
-              </li>
-              <li class="etapa">
-                <details name="etapa">
-                  <summary><span class="etapa-num" aria-hidden="true">2</span><h3>Autenticação</h3></summary>
-                  <div class="etapa-det">
-                  <p>Sem um token JWT válido, a requisição não passa daqui.</p>
-<pre><code><span class="com"># app/api/v1/gastos.py</span>
-@gastos_bp.route("/", methods=["POST"])
-<strong>@jwt_required()</strong></code></pre>
-                </div>
-                </details>
-              </li>
-              <li class="etapa">
-                <details name="etapa">
-                  <summary><span class="etapa-num" aria-hidden="true">3</span><h3>Limite de uso</h3></summary>
-                  <div class="etapa-det">
-                  <p>Mais de 60 cadastros por minuto vindos do mesmo endereço são barrados.</p>
-<pre><code><span class="com"># app/api/v1/gastos.py</span>
-<strong>@limiter.limit("60 per minute")</strong>
-
-<span class="com"># app/extensions.py</span>
-limiter = Limiter(key_func=get_remote_address)</code></pre>
-                </div>
-                </details>
-              </li>
-              <li class="etapa">
-                <details name="etapa">
-                  <summary><span class="etapa-num" aria-hidden="true">4</span><h3>Validação</h3></summary>
-                  <div class="etapa-det">
-                  <p>O schema do Marshmallow confere descrição, valor, data e categoria antes de qualquer regra de negócio.</p>
-<pre><code><span class="com"># app/api/v1/gastos.py</span>
-<strong>@validate_body(GastoCreateSchema())</strong>
-def criar(dados: dict):
-
-<span class="com"># app/schemas/gasto.py</span>
-valor = campo_valor(required=True)</code></pre>
-                </div>
-                </details>
-              </li>
-              <li class="etapa">
-                <details name="etapa">
-                  <summary><span class="etapa-num" aria-hidden="true">5</span><h3>Regra de negócio</h3></summary>
-                  <div class="etapa-det">
-                  <p>O GastoService confere se a categoria é do usuário e monta o gasto, com o valor em Decimal.</p>
-<pre><code><span class="com"># app/services/gasto_service.py</span>
-<strong>self._validar_categoria_pertence_ao_usuario(</strong>
-    dados["categoria_id"], usuario_id)
-gasto = Gasto(
-    usuario_id = usuario_id,
-    valor = Decimal(str(dados["valor"])),
-    …
-)</code></pre>
-                </div>
-                </details>
-              </li>
-              <li class="etapa">
-                <details name="etapa">
-                  <summary><span class="etapa-num" aria-hidden="true">6</span><h3>Repositório</h3></summary>
-                  <div class="etapa-det">
-                  <p>Toda consulta filtra pelo usuário: os dados de uma pessoa nunca aparecem para outra.</p>
-<pre><code><span class="com"># app/repositories/base.py</span>
-def get_by_id(self, id, usuario_id):
-    return self._model.query.filter_by(
-        <strong>id=id, usuario_id=usuario_id</strong>
-    ).first()</code></pre>
-                </div>
-                </details>
-              </li>
-              <li class="etapa">
-                <details name="etapa">
-                  <summary><span class="etapa-num" aria-hidden="true">7</span><h3>Banco e resposta</h3></summary>
-                  <div class="etapa-det">
-                  <p>O SQLAlchemy grava no PostgreSQL (SQLite em desenvolvimento e testes) e a API responde 201 Created.</p>
-<pre><code><span class="com"># app/services/gasto_service.py</span>
-db.session.add(gasto)
-db.session.commit()
-
-<span class="com"># app/api/v1/gastos.py</span>
-return jsonify(…), <strong>201</strong></code></pre>
-                </div>
-                </details>
-              </li>
-            </ol>
-          </div>
+      <!-- Cena 3 (pico): o ponto trabalha em cada projeto. As cenas vêm do dados.js (campo "cena"). -->
+      <section id="projetos" class="projetos" aria-labelledby="projetos-titulo">
+        <h2 class="sr" id="projetos-titulo">Projetos</h2>
+        <div class="palco-trilho" id="palco-trilho">
+          <div class="palco" id="palco"></div>
         </div>
-        <p class="ft-links">
-          <a class="btn-outline small" href="projetos/fintrack.html">Ver o projeto</a>
-          <a class="btn-outline small" href="https://github.com/joaopferreira7/FinTrack" target="_blank" rel="noopener">Código no GitHub <span class="arrow" aria-hidden="true">↗</span></a>
-        </p>
+        <noscript><p class="section">Os projetos completos estão no <a class="inline" href="https://github.com/joaopferreira7?tab=repositories">meu GitHub</a>.</p></noscript>
+
+        <div class="section mais-projetos">
+          <h3 class="title">O que mais eu construí.</h3>
+          <div class="filters" role="group" aria-label="Filtrar projetos" id="project-filters">
+            <button type="button" class="filter active" data-area="outros" aria-pressed="true">Outros projetos</button>
+            <button type="button" class="filter" data-area="web" aria-pressed="false">Web &amp; Backend</button>
+            <button type="button" class="filter" data-area="ia" aria-pressed="false">IA &amp; Dados</button>
+            <button type="button" class="filter" data-area="mobile" aria-pressed="false">Mobile</button>
+            <button type="button" class="filter" data-area="jogos" aria-pressed="false">Jogos</button>
+          </div>
+          <div class="cards" id="project-grid"></div>
+          <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Todos os repositórios <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
       </section>
 
-      <!-- Cena 4: os outros projetos -->
-      <section id="projetos" class="section">
-        <h2 class="title">O que mais eu construí.</h2>
-        <div class="filters" role="group" aria-label="Filtrar projetos" id="project-filters">
-          <button type="button" class="filter active" data-area="todos" aria-pressed="true">Todos</button>
-          <button type="button" class="filter" data-area="web" aria-pressed="false">Web &amp; Backend</button>
-          <button type="button" class="filter" data-area="ia" aria-pressed="false">IA &amp; Dados</button>
-          <button type="button" class="filter" data-area="mobile" aria-pressed="false">Mobile</button>
-          <button type="button" class="filter" data-area="jogos" aria-pressed="false">Jogos</button>
+      <!-- Cena 4: habilidades, cada uma com a prova de onde foi usada -->
+      <section id="habilidades" class="section">
+        <h2 class="title">O que eu uso, e onde.</h2>
+        <div class="hab">
+          <div class="hab-lista" id="stack" role="group" aria-label="Ferramentas"></div>
+          <div class="hab-usos" id="stack-usos" aria-live="polite"></div>
         </div>
-        <div class="cards" id="project-grid"></div>
-        <a class="btn-outline" href="https://github.com/joaopferreira7?tab=repositories" target="_blank" rel="noopener">Todos os repositórios <span class="arrow" aria-hidden="true">↗</span></a>
       </section>
 
       <!-- Cena 5: formação e certificados -->
@@ -304,9 +211,9 @@ return jsonify(…), <strong>201</strong></code></pre>
         </div>
       </section>
 
-      <!-- Cena 6: fechamento -->
+      <!-- Cena 6: o ponto volta a ser ponto final -->
       <section id="contato" class="section">
-        <h2 class="title">Vamos conversar.</h2>
+        <h2 class="title contato-titulo">Vamos conversar<span class="ponto-final">.</span></h2>
         <div class="contato-grid">
           <div class="contato-info">
             <p>Tem uma oportunidade, um projeto ou uma ideia? Estou aberto a conversar sobre desenvolvimento de software e novos desafios.</p>
@@ -352,8 +259,9 @@ return jsonify(…), <strong>201</strong></code></pre>
     </div>
   </dialog>
 
-  <script src="menu.js?v=2026-12-29b"></script>
-  <script src="dados.js?v=2026-12-29b"></script>
-  <script src="script.js?v=2026-12-29b"></script>
+  <script src="menu.js?v=2026-12-29c"></script>
+  <script src="dados.js?v=2026-12-29c"></script>
+  <script src="script.js?v=2026-12-29c"></script>
+  <script src="cenas.js?v=2026-12-29c"></script>
 </body>
 </html>
