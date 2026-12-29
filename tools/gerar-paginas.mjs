@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const URL_SITE = "https://joaopferreira.vercel.app";
-export const VERSAO = "2026-12-29b";
+export const VERSAO = "2026-12-29c";
 const AVISO = "<!-- Gerado por tools/gerar-paginas.mjs a partir de dados.js. Não edite à mão. -->";
 
 /** Lê dados.js exatamente como o navegador (sem módulos). */
@@ -35,8 +35,8 @@ export function descricaoCurta(p, limite = 155) {
 /** Mesmo menu da página inicial; o último item é o botão "Vamos conversar". */
 const ITENS_MENU = [
   ["experiencia", "Experiência"],
-  ["fintrack", "Como eu construo"],
   ["projetos", "Projetos"],
+  ["habilidades", "Habilidades"],
   ["formacao", "Formação"],
   ["contato", "Vamos conversar"],
 ];
@@ -108,6 +108,12 @@ function secaoCapa(p) {
   if (!p.image || p.video) return "";
   const posicao = p.imagePosition ? `; object-position: ${p.imagePosition}` : "";
   return `\n    <img class="page-cover${p.galleryVertical ? " vertical" : ""}" src="../${esc(p.image)}" alt="" style="view-transition-name: capa-${p.id}${esc(posicao)}" />`;
+}
+
+/** Trecho próprio de um projeto (tools/extras/<id>.html), como o "por dentro" do FinTrack. */
+function secaoExtra(p) {
+  const arq = join(RAIZ, "tools", "extras", `${p.id}.html`);
+  return existsSync(arq) ? "\n" + readFileSync(arq, "utf8").replace(/\r\n/g, "\n").trimEnd() : "";
 }
 
 /** Atalho para o próximo projeto com página; o último volta ao primeiro. */
@@ -205,7 +211,7 @@ ${nav()}
     <div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>${
       links.length ? `\n    <div class="feat-links">${links.join("")}</div>` : ""
     }${secaoCapa(p)}
-${secaoVideo(p)}${secaoSobre(p)}${secaoComo(p)}${secaoGaleria(p)}${proximoProjeto(p, dados)}
+${secaoVideo(p)}${secaoSobre(p)}${secaoExtra(p)}${secaoComo(p)}${secaoGaleria(p)}${proximoProjeto(p, dados)}
   </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
@@ -219,7 +225,7 @@ ${secaoVideo(p)}${secaoSobre(p)}${secaoComo(p)}${secaoGaleria(p)}${proximoProjet
   </dialog>
 
   <script src="../menu.js?v=${VERSAO}"></script>
-  <script src="../galeria.js?v=${VERSAO}"></script>
+  <script src="../galeria.js?v=${VERSAO}"></script>${p.id === "fintrack" ? `\n  <script src="../engrenagem.js?v=${VERSAO}"></script>` : ""}
 </body>
 </html>
 `;

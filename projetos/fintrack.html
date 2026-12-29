@@ -68,7 +68,7 @@
   }
   </script>
   <link rel="preload" href="../fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../style.css?v=2026-12-29b" />
+  <link rel="stylesheet" href="../style.css?v=2026-12-29c" />
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -77,8 +77,8 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="../#experiencia">Experiência</a>
-      <a href="../#fintrack">Como eu construo</a>
       <a href="../#projetos" class="active">Projetos</a>
+      <a href="../#habilidades">Habilidades</a>
       <a href="../#formacao">Formação</a>
       <a href="../#contato" class="nav-cta">Vamos conversar</a>
     </div>
@@ -106,6 +106,112 @@
         <div><dt>Resultado</dt><dd>Testes com pytest expuseram bugs reais, e uma auditoria técnica própria levantou 23 achados. Corrigi as falhas de segurança, como segredos no código e prompt injection no endpoint de IA.</dd></div>
       </dl>
     </section>
+    <section id="fintrack" class="fintrack" aria-labelledby="fintrack-titulo">
+      <header class="ft-cabeca">
+        <p class="rotulo acento">FinTrack · Python · Flask</p>
+        <h2 class="title" id="fintrack-titulo">Uma requisição, sete etapas.</h2>
+        <p class="sec-lead">Por dentro do FinTrack, minha API de finanças pessoais: o caminho real de um gasto novo, do app até o banco, com o código de cada etapa.</p>
+      </header>
+      <div class="ft-trilho">
+        <div class="ft-palco">
+          <span class="ft-pacote" aria-hidden="true"></span>
+          <ol class="ft-etapas">
+            <li class="etapa">
+              <details name="etapa" open>
+                <summary><span class="etapa-num" aria-hidden="true">1</span><h3>Requisição</h3></summary>
+                <div class="etapa-det">
+                <p>O app manda o gasto novo, em JSON, para a API.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+POST /api/v1/gastos/
+{ descricao, valor, data?, categoria_id }</code></pre>
+              </div>
+              </details>
+            </li>
+            <li class="etapa">
+              <details name="etapa">
+                <summary><span class="etapa-num" aria-hidden="true">2</span><h3>Autenticação</h3></summary>
+                <div class="etapa-det">
+                <p>Sem um token JWT válido, a requisição não passa daqui.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+@gastos_bp.route("/", methods=["POST"])
+<strong>@jwt_required()</strong></code></pre>
+              </div>
+              </details>
+            </li>
+            <li class="etapa">
+              <details name="etapa">
+                <summary><span class="etapa-num" aria-hidden="true">3</span><h3>Limite de uso</h3></summary>
+                <div class="etapa-det">
+                <p>Mais de 60 cadastros por minuto vindos do mesmo endereço são barrados.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+<strong>@limiter.limit("60 per minute")</strong>
+
+<span class="com"># app/extensions.py</span>
+limiter = Limiter(key_func=get_remote_address)</code></pre>
+              </div>
+              </details>
+            </li>
+            <li class="etapa">
+              <details name="etapa">
+                <summary><span class="etapa-num" aria-hidden="true">4</span><h3>Validação</h3></summary>
+                <div class="etapa-det">
+                <p>O schema do Marshmallow confere descrição, valor, data e categoria antes de qualquer regra de negócio.</p>
+<pre><code><span class="com"># app/api/v1/gastos.py</span>
+<strong>@validate_body(GastoCreateSchema())</strong>
+def criar(dados: dict):
+
+<span class="com"># app/schemas/gasto.py</span>
+valor = campo_valor(required=True)</code></pre>
+              </div>
+              </details>
+            </li>
+            <li class="etapa">
+              <details name="etapa">
+                <summary><span class="etapa-num" aria-hidden="true">5</span><h3>Regra de negócio</h3></summary>
+                <div class="etapa-det">
+                <p>O GastoService confere se a categoria é do usuário e monta o gasto, com o valor em Decimal.</p>
+<pre><code><span class="com"># app/services/gasto_service.py</span>
+<strong>self._validar_categoria_pertence_ao_usuario(</strong>
+    dados["categoria_id"], usuario_id)
+gasto = Gasto(
+    usuario_id = usuario_id,
+    valor = Decimal(str(dados["valor"])),
+    …
+)</code></pre>
+              </div>
+              </details>
+            </li>
+            <li class="etapa">
+              <details name="etapa">
+                <summary><span class="etapa-num" aria-hidden="true">6</span><h3>Repositório</h3></summary>
+                <div class="etapa-det">
+                <p>Toda consulta filtra pelo usuário: os dados de uma pessoa nunca aparecem para outra.</p>
+<pre><code><span class="com"># app/repositories/base.py</span>
+def get_by_id(self, id, usuario_id):
+    return self._model.query.filter_by(
+        <strong>id=id, usuario_id=usuario_id</strong>
+    ).first()</code></pre>
+              </div>
+              </details>
+            </li>
+            <li class="etapa">
+              <details name="etapa">
+                <summary><span class="etapa-num" aria-hidden="true">7</span><h3>Banco e resposta</h3></summary>
+                <div class="etapa-det">
+                <p>O SQLAlchemy grava no PostgreSQL (SQLite em desenvolvimento e testes) e a API responde 201 Created.</p>
+<pre><code><span class="com"># app/services/gasto_service.py</span>
+db.session.add(gasto)
+db.session.commit()
+
+<span class="com"># app/api/v1/gastos.py</span>
+return jsonify(…), <strong>201</strong></code></pre>
+              </div>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
     <section class="page-section">
       <h2>Capturas de tela</h2>
       <div class="gallery">
@@ -132,7 +238,8 @@
     </div>
   </dialog>
 
-  <script src="../menu.js?v=2026-12-29b"></script>
-  <script src="../galeria.js?v=2026-12-29b"></script>
+  <script src="../menu.js?v=2026-12-29c"></script>
+  <script src="../galeria.js?v=2026-12-29c"></script>
+  <script src="../engrenagem.js?v=2026-12-29c"></script>
 </body>
 </html>
