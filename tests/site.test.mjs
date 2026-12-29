@@ -166,7 +166,7 @@ test("index: sem violações axe serious/critical", async () => {
 
 // ---------- Menu ----------
 
-const ITENS_MENU = ["Experiência", "Como eu construo", "Projetos", "Formação", "Vamos conversar"];
+const ITENS_MENU = ["Experiência", "Projetos", "Habilidades", "Formação", "Vamos conversar"];
 
 test("desktop: botão Menu oculto e os 5 links visíveis", async () => {
   const { page, contexto } = await abrir("index.html");
@@ -549,25 +549,28 @@ test("sem animação contínua: nada roda em loop na página inicial", async () 
   assert.deepEqual(r, { infinitas: 0, faixa: 0 });
 });
 
-test("movimento reduzido: nada anima, a engrenagem vira diagrama estático e tudo fica visível", async () => {
+test("movimento reduzido: nada viaja, as cenas ficam uma embaixo da outra e tudo fica visível", async () => {
   const contexto = await navegador.newContext({ ...DESKTOP, reducedMotion: "reduce" });
   const page = await contexto.newPage();
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.goto(servidor.url + "/");
   const r = await page.evaluate(() => ({
-    animando: [...document.querySelectorAll(".intro")].filter((e) => getComputedStyle(e).animationName !== "none").length,
+    viaja: document.documentElement.classList.contains("viaja"),
+    ponto: document.querySelectorAll("#ponto, .raio, .lente").length,
     ocultos: [...document.querySelectorAll(".reveal")].filter((e) => getComputedStyle(e).opacity !== "1").length,
-    presa: document.getElementById("fintrack").classList.contains("engrenagem"),
+    cortadas: [...document.querySelectorAll(".cena")].filter((c) => getComputedStyle(c).clipPath !== "none").length,
+    empilhadas: [...document.querySelectorAll(".cena")].every((c, i, l) => !i || c.getBoundingClientRect().top >= l[i - 1].getBoundingClientRect().bottom - 1),
+    marcas: [...document.querySelectorAll(".marca, .moeda, .saldo")].filter((m) => getComputedStyle(m).visibility !== "visible").length,
   }));
   await contexto.close();
-  assert.deepEqual(r, { animando: 0, ocultos: 0, presa: false });
+  assert.deepEqual(r, { viaja: false, ponto: 0, ocultos: 0, cortadas: 0, empilhadas: true, marcas: 0 });
 });
 
 test("FinTrack sem a cena presa: etapas em sanfona, uma aberta por vez (começa na 1)", async () => {
   const contexto = await navegador.newContext({ ...DESKTOP, reducedMotion: "reduce" });
   const page = await contexto.newPage();
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  await page.goto(servidor.url + "/");
+  await page.goto(servidor.url + "/projetos/fintrack.html");
   const abertas = () =>
     page.$$eval("#fintrack .etapa", (l) =>
       l.map((e, i) => (e.querySelector("pre").checkVisibility() ? i + 1 : 0)).filter(Boolean)
@@ -592,10 +595,11 @@ test("contador de certificados termina no valor certo", async () => {
   await contexto.close();
 });
 
-// ---------- O pico: FinTrack por dentro ----------
+// ---------- FinTrack por dentro (na página do projeto) ----------
 
 test("FinTrack por dentro: sem JavaScript, as 7 etapas e o código real aparecem; rótulo honesto (Python/Flask, sem Java)", async () => {
-  const { page, contexto } = await abrir("/", { javaScript: false });
+  const { page, contexto } = await abrir("/projetos/fintrack.html", { javaScript: false });
+  const linkCodigo = await page.$$eval(".feat-links a", (l) => l.map((a) => a.getAttribute("href")));
   const r = await page.$eval("#fintrack", (s) => ({
     etapas: [...s.querySelectorAll("ol .etapa")].map((e) => ({
       titulo: e.querySelector("h3")?.textContent.trim(),
@@ -603,7 +607,6 @@ test("FinTrack por dentro: sem JavaScript, as 7 etapas e o código real aparecem
       visivel: e.getClientRects().length > 0,
     })),
     texto: s.textContent,
-    links: [...s.querySelectorAll("a")].map((a) => a.getAttribute("href")),
   }));
   await contexto.close();
   assert.equal(r.etapas.length, 7);
@@ -614,13 +617,12 @@ test("FinTrack por dentro: sem JavaScript, as 7 etapas e o código real aparecem
   assert.match(r.texto, /Flask/);
   assert.doesNotMatch(r.texto, /Java\b/);
   assert.match(r.texto, /POST \/api\/v1\/gastos/);
-  assert.ok(r.links.includes("projetos/fintrack.html"));
-  assert.ok(r.links.some((h) => /github\.com\/joaopferreira7\/FinTrack$/.test(h)));
+  assert.ok(linkCodigo.some((h) => /github\.com\/joaopferreira7\/FinTrack$/.test(h)));
 });
 
 for (const [nome, opcoes] of [["desktop", {}], ["celular", { celular: true }]]) {
   test(`FinTrack por dentro (${nome}): a rolagem empurra a requisição da etapa 1 à 7`, async () => {
-    const { page, contexto } = await abrir("/", opcoes);
+    const { page, contexto } = await abrir("/projetos/fintrack.html", opcoes);
     await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
     const ativa = async (fracao) => {
       await page.evaluate((f) => {
@@ -668,7 +670,7 @@ const irNaCena = (page, etapa) =>
 
 for (const [nome, opcoes, pasta] of [["desktop", {}, "desktop"], ["celular", { celular: true }, "celular"]]) {
   test(`mecanismo (${nome}): só baixa perto da cena; a rolagem escolhe o quadro, na ida e na volta`, async () => {
-    const { page, contexto, erros, respostasRuins } = await abrir("/", opcoes);
+    const { page, contexto, erros, respostasRuins } = await abrir("/projetos/fintrack.html", opcoes);
     const pedidos = [];
     page.on("request", (r) => r.url().includes("/img/mecanismo/") && pedidos.push(r.url()));
     await page.waitForTimeout(500);
@@ -693,7 +695,7 @@ for (const [largura, altura] of [[1440, 900], [1366, 768], [1200, 800], [1024, 7
     const contexto = await navegador.newContext({ viewport: { width: largura, height: altura } });
     const page = await contexto.newPage();
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-    await page.goto(servidor.url + "/");
+    await page.goto(servidor.url + "/projetos/fintrack.html");
     const problemas = [];
     for (let etapa = 1; etapa <= 7; etapa++) {
       await irNaCena(page, etapa);
@@ -724,7 +726,7 @@ test("mecanismo: com movimento reduzido, nem existe nem baixa quadros", async ()
   const pedidos = [];
   page.on("request", (r) => r.url().includes("/img/mecanismo/") && pedidos.push(r.url()));
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  await page.goto(servidor.url + "/");
+  await page.goto(servidor.url + "/projetos/fintrack.html");
   await page.locator("#fintrack").scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   const existe = await page.locator(".ft-mecanismo").count();
@@ -816,7 +818,7 @@ test("topo: dois botões, para os projetos e para o CV", async () => {
 test("passar o mouse num projeto com vídeo toca uma prévia muda; sair remove", async () => {
   const { page, contexto } = await abrir("index.html");
   await revelarTudo(page);
-  const cartao = page.locator('[data-video]').first();
+  const cartao = page.locator(".card:not([hidden]) [data-video]").first();
   await cartao.scrollIntoViewIfNeeded();
   const antes = await page.locator("video").count();
   await cartao.hover();
@@ -833,7 +835,7 @@ test("passar o mouse num projeto com vídeo toca uma prévia muda; sair remove",
 
 test("a capa do cartão e a capa da página do projeto compartilham o nome de transição", async () => {
   const { page, contexto } = await abrir("index.html");
-  const nomeNoInicio = await page.$eval('img[src="img/projetos/meu-bolso/inicio.webp"]', (i) => i.style.viewTransitionName);
+  const nomeNoInicio = await page.$eval("#cena-meu-bolso .cena-quadro", (q) => (scrollTo({ top: document.getElementById("palco-trilho").offsetTop + 3.6 * innerHeight, behavior: "instant" }), new Promise((ok) => setTimeout(() => ok(q.style.viewTransitionName), 300))));
   await page.goto(page.url().replace(/index\.html$/, "projetos/meu-bolso.html"));
   const nomeNaPagina = await page.$eval(".page-cover", (i) => i.style.viewTransitionName);
   await contexto.close();
@@ -843,11 +845,11 @@ test("a capa do cartão e a capa da página do projeto compartilham o nome de tr
 
 // ---------- Página inicial: o que o recrutador vê primeiro ----------
 
-test("início: as seis cenas na ordem do brief", async () => {
+test("início: as cenas na ordem do brief, sem o FinTrack", async () => {
   const { page, contexto } = await abrir("/");
   const secoes = await page.$$eval("main > section", (l) => l.map((s) => s.id));
   await contexto.close();
-  assert.deepEqual(secoes, ["inicio", "experiencia", "fintrack", "projetos", "formacao", "contato"]);
+  assert.deepEqual(secoes, ["inicio", "experiencia", "projetos", "habilidades", "formacao", "contato"]);
 });
 
 test("experiência: abre com o estágio Java na Yank; as outras vêm em lista curta", async () => {
@@ -863,7 +865,7 @@ test("experiência: abre com o estágio Java na Yank; as outras vêm em lista cu
   assert.equal(r.outras, 4);
 });
 
-test("stack: linha compacta de ícones com nome, Java e Spring Boot primeiro, sem filtro nem descrição", async () => {
+test("habilidades: Java e Spring Boot primeiro, sem filtro, nota nem porcentagem", async () => {
   const { page, contexto } = await abrir("/");
   const r = await page.evaluate(() => ({
     nomes: [...document.querySelectorAll("#stack .tool-chip")].map((c) => c.textContent.trim()),
@@ -877,14 +879,34 @@ test("stack: linha compacta de ícones com nome, Java e Spring Boot primeiro, se
   assert.equal(r.descricoes, 0);
 });
 
+test("habilidades: toda ferramenta mostra pelo menos um uso real, e tocar troca a prova", async () => {
+  const { page, contexto, respostasRuins } = await abrir("/");
+  const botoes = page.locator("#stack .tool-chip");
+  const semProva = [];
+  for (let i = 0; i < (await botoes.count()); i++) {
+    await botoes.nth(i).click();
+    const r = await page.evaluate(() => ({
+      titulo: document.querySelector("#stack-usos h3").textContent,
+      usos: [...document.querySelectorAll("#stack-usos a")].map((a) => a.textContent),
+      marcado: [...document.querySelectorAll('#stack [aria-pressed="true"]')].map((b) => b.textContent.trim()),
+    }));
+    assert.deepEqual(r.marcado, [r.titulo]);
+    if (!r.usos.length || r.usos.some((u) => /undefined/.test(u))) semProva.push(r.titulo);
+    if (r.titulo === "Java") assert.ok(r.usos.some((u) => /Yank/.test(u)) && r.usos.some((u) => /DocumentFlow/.test(u)));
+  }
+  await contexto.close();
+  assert.deepEqual([semProva, respostasRuins], [[], []]);
+});
+
 test("projetos: grade compacta, cada cartão com capa primeiro e resumo de até duas linhas", async () => {
   const { page, contexto } = await abrir("/");
   const cartoes = await page.$$eval("#project-grid .card", (l) =>
     l.map((c) => ({
       primeiro: c.firstElementChild.className,
       resumo: c.querySelector(".card-resumo")?.textContent.trim().length || 0,
-      titulo: c.querySelector("h3").textContent,
+      titulo: c.querySelector("h4").textContent,
       topo: Math.round(c.getBoundingClientRect().top),
+      visivel: !c.hidden,
     }))
   );
   await contexto.close();
@@ -893,12 +915,13 @@ test("projetos: grade compacta, cada cartão com capa primeiro e resumo de até 
     assert.match(c.primeiro, /card-capa/, c.titulo);
     assert.ok(c.resumo > 0 && c.resumo <= 320, `${c.titulo}: ${c.resumo} caracteres`);
   }
-  assert.ok(cartoes.filter((c) => c.topo === cartoes[0].topo).length >= 3, "no desktop, três ou mais por linha");
+  const vistos = cartoes.filter((c) => c.visivel);
+  assert.ok(vistos.filter((c) => c.topo === vistos[0].topo).length >= 3, "no desktop, três ou mais por linha");
 });
 
 test("celular: projetos em linhas curtas (miniatura ao lado do texto)", async () => {
   const { page, contexto } = await abrir("/", { celular: true });
-  const r = await page.$eval("#project-grid .card", (c) => ({
+  const r = await page.$eval("#project-grid .card:not([hidden])", (c) => ({
     capa: c.querySelector(".card-capa").getBoundingClientRect().width,
     altura: c.getBoundingClientRect().height,
   }));
@@ -979,33 +1002,39 @@ for (const caminho of ["index.html", "projetos/chronomundi.html"]) {
   });
 }
 
-test("projetos: o DocumentFlow, projeto em Java, abre a grade e a página dele leva à demonstração e ao código", async () => {
+test("projetos: o DocumentFlow, projeto em Java, abre as cenas e a página dele leva à demonstração e ao código", async () => {
   const { page, contexto } = await abrir("/");
-  const primeiro = await page.$eval("#project-grid .card h3 a", (a) => [a.textContent.trim(), a.getAttribute("href")]);
+  const primeiro = await page.$eval(".cena", (c) => [c.querySelector("h3").textContent.trim(), c.querySelector(".btn-cena").getAttribute("href")]);
   await page.goto(servidor.url + "/projetos/documentflow.html", { waitUntil: "load" });
   const links = await page.$$eval("a", (l) => l.map((a) => a.href));
   const poster = await page.$eval("video", (v) => v.getAttribute("poster"));
   await contexto.close();
-  assert.deepEqual(primeiro, ["DocumentFlow", "projetos/documentflow.html"]);
+  assert.deepEqual(primeiro, ["DocumentFlow.", "projetos/documentflow.html"]);
   assert.ok(links.includes("https://document-flow-three.vercel.app/"));
   assert.ok(links.includes("https://github.com/joaopferreira7/document-flow"));
   assert.match(poster, /capa-video\.webp$/);
 });
 
-test("projetos: filtro por área mostra só a área; Todos volta tudo", async () => {
+test("projetos: filtro por área mostra tudo da área; a abertura mostra o que não tem cena", async () => {
   const { page, contexto } = await abrir("/");
   const visiveis = () =>
     page.$$eval("#project-grid .card", (l) => l.filter((e) => !e.hidden && e.getClientRects().length).map((e) => e.dataset.area));
   const todos = await visiveis();
+  const titulosAbertura = await page.$$eval("#project-grid .card:not([hidden]) h4", (l) => l.map((h) => h.textContent.trim()));
+  const comCena = await page.$$eval(".cena-nome", (l) => l.map((h) => h.textContent.trim().replace(/\.$/, "")));
+  await page.click('[data-area="ia"]');
+  const ia = await visiveis();
   await page.click('[data-area="jogos"]');
   const jogos = await visiveis();
   const pressionados = await page.$$eval('#project-filters [aria-pressed="true"]', (l) => l.map((b) => b.dataset.area));
   await page.click('[data-area="mobile"]');
   const mobile = await visiveis();
-  await page.click('[data-area="todos"]');
+  await page.click('[data-area="outros"]');
   const deVolta = await visiveis();
   await contexto.close();
-  assert.equal(todos.length, 11);
+  assert.equal(todos.length, 7);
+  assert.equal(ia.length, 2, "a área mostra também os que têm cena");
+  assert.ok(!titulosAbertura.some((t) => comCena.includes(t)), "quem tem cena não se repete na abertura da grade");
   assert.ok(todos.every(Boolean), "todo projeto tem área");
   assert.ok(!todos.includes("jogos"), "jogos só aparecem na aba Jogos");
   assert.equal(jogos.length, 4);
@@ -1021,15 +1050,15 @@ test("menu: marca a cena em que o visitante está", async () => {
   const marcados = async (id) => {
     await page.evaluate((i) => {
       const s = document.getElementById(i);
-      scrollTo(0, s.getBoundingClientRect().top + scrollY + Math.min(s.offsetHeight / 2, innerHeight));
+      scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight / 2 - innerHeight / 2);
     }, id);
     await page.waitForTimeout(500);
     return page.$$eval(".nav-links a.active", (l) => l.map((a) => a.textContent));
   };
-  const fintrack = await marcados("fintrack");
+  const habilidades = await marcados("habilidades");
   const formacao = await marcados("formacao");
   await contexto.close();
-  assert.deepEqual(fintrack, ["Como eu construo"]);
+  assert.deepEqual(habilidades, ["Habilidades"]);
   assert.deepEqual(formacao, ["Formação"]);
 });
 
@@ -1121,7 +1150,7 @@ test("CSP real: a página inicial funciona inteira (ícones, cartões, certifica
   await page.locator(".cert").first().click();
   await page.waitForSelector("#cert-box[open]");
   await page.click("#cert-box-close");
-  await page.locator("[data-video]").first().hover();
+  await page.locator(".card:not([hidden]) [data-video]").first().hover();
   await page.waitForTimeout(300);
   await contexto.close();
   assert.deepEqual(violacoes, []);
@@ -1340,7 +1369,7 @@ test("cartões de projeto sem campo opcional não mostram \"undefined\" nem rót
 });
 
 test("FinTrack por dentro: o código usa a JetBrains Mono, não a fonte do sistema", async () => {
-  const { page, contexto } = await abrir("index.html");
+  const { page, contexto } = await abrir("/projetos/fintrack.html");
   const familias = await page.$$eval("#fintrack pre code", (els) => els.map((e) => getComputedStyle(e).fontFamily));
   await contexto.close();
   assert.ok(familias.length > 0, "sem blocos de código");
@@ -1353,7 +1382,7 @@ test("celular: projeto em equipe diz isso no que fica visível do cartão", asyn
     cartoes
       .filter((c) => /equipe/i.test(c.querySelector(".rotulo")?.textContent || ""))
       .filter((c) => !/equipe/i.test(c.querySelector(".card-corpo").innerText))
-      .map((c) => c.querySelector("h3").textContent.trim())
+      .map((c) => c.querySelector("h4").textContent.trim())
   );
   await contexto.close();
   assert.deepEqual(omitem, []);
@@ -1418,12 +1447,13 @@ test("ferramentas: Redis fica junto do back-end, antes das de front, mobile e jo
 
 // ---------- Revisão de 12/2026 ----------
 
-test("projetos: DocumentFlow, AutoLeitura, Feedback Radar e Meu Bolso abrem a grade; sem Lumi e Concilig", async () => {
+test("projetos: DocumentFlow, AutoLeitura, Feedback Radar e Meu Bolso têm cena; sem Lumi e Concilig", async () => {
   const { page, contexto } = await abrir("/");
-  const titulos = await page.$$eval("#project-grid .card h3", (l) => l.map((h) => h.textContent.replace("↗", "").trim()));
+  const titulos = await page.$$eval("#project-grid .card h4", (l) => l.map((h) => h.textContent.replace("↗", "").trim()));
   const seloDf = await page.locator(".card", { hasText: "DocumentFlow" }).locator(".selo").textContent();
+  const cenas = await page.$$eval(".cena-nome", (l) => l.map((h) => h.textContent.trim().replace(/\.$/, "")));
   await contexto.close();
-  assert.deepEqual(titulos.slice(0, 4), ["DocumentFlow", "AutoLeitura", "Feedback Radar", "Meu Bolso"]);
+  assert.deepEqual(cenas, ["DocumentFlow", "AutoLeitura", "Feedback Radar", "Meu Bolso"]);
   assert.ok(!titulos.some((t) => /Lumi|Concilig/.test(t)));
   assert.match(seloDf, /demo no ar/);
 });
@@ -1433,9 +1463,12 @@ test("projetos sem código público dizem isso no cartão, também no celular", 
   for (const id of ["meu-bolso", "circulos", "conta-ate-cem", "protocolo-omega"])
     assert.match(selos[id], /código privado|demo|sem código público/, id);
   const { page, contexto } = await abrir("/", { celular: true });
-  const visivel = await page.locator(".card", { hasText: "Meu Bolso" }).locator(".selo").isVisible();
+  const visivel = await page.locator(".card", { hasText: "Círculos" }).locator(".selo").isVisible();
+  const naCena = page.locator("#cena-meu-bolso .selo");
+  const seloCena = [await naCena.isVisible(), await naCena.textContent()];
   await contexto.close();
   assert.ok(visivel);
+  assert.deepEqual(seloCena, [true, "código privado · demo no ar"]);
 });
 
 test("início: foco em back-end e IA, sem Instagram; inglês intermediário", async () => {
@@ -1450,4 +1483,208 @@ test("início: foco em back-end e IA, sem Instagram; inglês intermediário", as
   assert.match(r.papel, /IA/);
   assert.equal(r.instagram, 0);
   assert.match(r.ingles, /Intermediário/);
+});
+
+// ---------- O ponto que atravessa o site (redesign de 29/12/2026) ----------
+
+const rolar = async (page, y) => {
+  await page.evaluate((v) => {
+    document.documentElement.style.scrollBehavior = "auto";
+    scrollTo(0, v);
+  }, y);
+  await page.waitForTimeout(200);
+};
+const cenaEm = (page, s) =>
+  page.evaluate((v) => document.getElementById("palco-trilho").getBoundingClientRect().top + scrollY + v * innerHeight, s);
+
+for (const [largura, altura] of [[1366, 641], [1536, 730], [1366, 768], [1440, 900], [1920, 1080], [390, 844]]) {
+  test(`topo (${largura}×${altura}): o nome ocupa a tela, sem corte, com cargo e os dois botões à vista`, async () => {
+    const contexto = await navegador.newContext({ viewport: { width: largura, height: altura } });
+    const page = await contexto.newPage();
+    await page.goto(servidor.url + "/");
+    await page.evaluate(() => document.fonts.ready);
+    const r = await page.evaluate(() => {
+      const caixas = [...document.querySelectorAll(".hero-name .letra, .hero-name .ponto-final")].map((l) => l.getBoundingClientRect());
+      const baixo = (q) => document.querySelector(q).getBoundingClientRect().bottom;
+      return {
+        esquerda: Math.min(...caixas.map((c) => c.left)),
+        direita: Math.max(...caixas.map((c) => c.right)),
+        cargo: baixo(".hero-role"),
+        botoes: baixo(".hero-acoes .cta"),
+        rotulo: document.querySelector("h1").getAttribute("aria-label"),
+      };
+    });
+    await contexto.close();
+    assert.ok(r.esquerda >= 0 && r.direita <= largura, JSON.stringify(r));
+    assert.ok(r.direita - r.esquerda >= largura * (altura < 760 ? 0.65 : 0.8), "o nome ocupa a largura da tela");
+    assert.ok(r.cargo <= altura && r.botoes <= altura, JSON.stringify(r));
+    assert.equal(r.rotulo, "João Pedro Ferreira.");
+  });
+}
+
+test("nome: o ponteiro abre a lente com o código por dentro; ao sair, ela volta a ser o ponto final", async () => {
+  const { page, contexto, erros } = await abrir("/");
+  await page.waitForFunction(() => !document.documentElement.classList.contains("na-lente"), null, { timeout: 8000 }); // fim da abertura
+  await page.mouse.move(500, 260);
+  await page.waitForTimeout(700);
+  const dentro = await page.evaluate(() => ({ aberta: document.documentElement.classList.contains("na-lente"), corte: document.querySelector(".raio").style.clipPath, oculto: document.querySelector(".raio").getAttribute("aria-hidden"), codigo: document.querySelector(".raio pre").textContent }));
+  await page.mouse.move(500, 890);
+  await page.waitForFunction(() => !document.documentElement.classList.contains("na-lente"), null, { timeout: 5000 });
+  await contexto.close();
+  assert.ok(dentro.aberta && parseFloat(dentro.corte.match(/circle\(([\d.]+)/)[1]) > 80);
+  assert.equal(dentro.oculto, "true");
+  assert.match(dentro.codigo, /amountMismatch/);
+  assert.deepEqual(erros, []);
+});
+
+for (const [largura, altura] of [[1366, 641], [1536, 730], [1280, 640], [961, 600], [1366, 768], [1920, 1080], [1024, 768]]) {
+  test(`cenas (${largura}×${altura}): cada projeto aparece inteiro, na ordem, na ida e na volta`, async () => {
+    const contexto = await navegador.newContext({ viewport: { width: largura, height: altura } });
+    const page = await contexto.newPage();
+    const erros = [];
+    page.on("pageerror", (e) => erros.push(e.message));
+    await page.goto(servidor.url + "/");
+    const ver = async (i) => {
+      await rolar(page, await cenaEm(page, i + 0.65));
+      return page.evaluate((n) => {
+        const c = document.querySelectorAll(".cena")[n];
+        const fora = [...c.querySelectorAll(".cena-nome, .cena-nome .ponto-final, .cena-texto > *, .cena-links a")]
+          .map((e) => [e, e.getBoundingClientRect()])
+          .filter(([, r]) => r.left < 0 || r.right > innerWidth || r.top < document.querySelector(".nav").offsetHeight || r.bottom > innerHeight)
+          .map(([e]) => e.className || e.tagName);
+        const q = c.querySelector(".cena-quadro").getBoundingClientRect();
+        const cobre = [...c.querySelectorAll(".cena-nome, .cena-texto > *")].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.left < q.right - 1 && r.right > q.left + 1 && r.top < q.bottom - 1 && r.bottom > q.top + 1;
+        }).length;
+        const l = c.querySelector(".btn-cena").getBoundingClientRect();
+        return {
+          cena: document.getElementById("ponto").dataset.cena === c.id,
+          feito: c.classList.contains("achou"),
+          clicavel: c.contains(document.elementFromPoint(l.left + 10, l.top + 10)),
+          fora,
+          cobre,
+        };
+      }, i);
+    };
+    for (const i of [0, 1, 2, 3, 1, 0]) assert.deepEqual(await ver(i), { cena: true, feito: true, clicavel: true, fora: [], cobre: 0 }, `cena ${i + 1}`);
+    await contexto.close();
+    assert.deepEqual(erros, []);
+  });
+}
+
+test("cenas: o índice e o teclado levam ao projeto; o menu veste a cor da cena", async () => {
+  const { page, contexto } = await abrir("/");
+  await rolar(page, await cenaEm(page, 0.65));
+  await page.click('.palco-indice a[data-i="2"]');
+  await page.waitForTimeout(300);
+  const noIndice = await page.evaluate(() => [document.getElementById("ponto").dataset.cena, document.querySelector(".nav").classList.contains("na-cena")]);
+  await rolar(page, await cenaEm(page, 0.65));
+  await page.focus("#cena-documentflow .btn-cena.vazado");
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(400);
+  const noTab = await page.evaluate(() => [document.getElementById("ponto").dataset.cena, document.activeElement.closest(".cena")?.id]);
+  await rolar(page, 0);
+  const noTopo = await page.evaluate(() => document.querySelector(".nav").classList.contains("na-cena"));
+  await contexto.close();
+  assert.deepEqual(noIndice, ["cena-feedback-radar", true]);
+  assert.deepEqual(noTab, ["cena-autoleitura", "cena-autoleitura"]);
+  assert.equal(noTopo, false);
+});
+
+test("celular: sem viagem; as cenas ficam empilhadas e a marca se desenha ao entrar", async () => {
+  const { page, contexto } = await abrir("/", { celular: true });
+  const antes = await page.evaluate(() => [document.documentElement.classList.contains("viaja"), document.querySelectorAll("#ponto").length, document.querySelectorAll(".cena.espera").length]);
+  await rolar(page, await page.evaluate(() => document.querySelector(".cena").getBoundingClientRect().top + scrollY - 60));
+  await page.waitForTimeout(300);
+  const espera = await page.$eval(".cena", (c) => c.classList.contains("espera"));
+  await contexto.close();
+  assert.deepEqual(antes, [false, 0, 4]);
+  assert.equal(espera, false);
+});
+
+test("cenas: uma capa por nome de transição (nome repetido quebraria a passagem para a página do projeto)", async () => {
+  const { page, contexto } = await abrir("/");
+  const nomes = () => page.$$eval("img, .cena-quadro", (l) => l.map((i) => i.style.viewTransitionName).filter((n) => n && n !== "none"));
+  const capasDeCena = (l) => l.filter((n) => /documentflow|autoleitura|feedback-radar|meu-bolso/.test(n));
+  const noTopo = await nomes();
+  await rolar(page, await cenaEm(page, 1.65));
+  const naCena = await nomes();
+  await contexto.close();
+  assert.equal(new Set(noTopo).size, noTopo.length);
+  assert.deepEqual(capasDeCena(noTopo), []);
+  assert.deepEqual(capasDeCena(naCena), ["capa-autoleitura"], "só a cena na tela entra na transição");
+});
+
+for (const [nome, opcoes] of [["desktop, movimento reduzido", DESKTOP], ["celular, movimento reduzido", CELULAR]]) {
+  test(`cenas empilhadas (${nome}): sem violações axe e sem texto por cima da captura`, async () => {
+    const contexto = await navegador.newContext({ ...opcoes, reducedMotion: "reduce" });
+    const page = await contexto.newPage();
+    await page.goto(servidor.url + "/");
+    const violacoes = await semViolacoesAxe(page);
+    const cobre = await page.$$eval(".cena", (l) =>
+      l.flatMap((c) => {
+        const q = c.querySelector(".cena-quadro").getBoundingClientRect();
+        return [...c.querySelectorAll(".cena-nome, .cena-texto > *")]
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.left < q.right - 1 && r.right > q.left + 1 && r.top < q.bottom - 1 && r.bottom > q.top + 1;
+          })
+          .map((e) => `${c.id}: ${e.className}`);
+      })
+    );
+    await contexto.close();
+    assert.deepEqual([violacoes, cobre], [[], []]);
+  });
+}
+
+test("cenas: ao voltar da página do projeto, só a cena de onde a pessoa saiu entra na transição", async () => {
+  const { page, contexto } = await abrir("/");
+  await page.addInitScript(() =>
+    addEventListener("pagereveal", (e) =>
+      (e.viewTransition?.ready ?? Promise.reject()).then(() => {
+        window.naVolta = {
+          capas: [...document.querySelectorAll(".cena-quadro")].map((q) => q.style.viewTransitionName).filter((n) => n !== "none"),
+          abertas: [...document.querySelectorAll(".cena")].filter((c) => !c.style.clipPath.startsWith("circle(0")).length,
+          y: scrollY,
+        };
+      }, () => (window.naVolta = "pulada"))
+    )
+  );
+  await rolar(page, await cenaEm(page, 3.62));
+  const antes = await page.evaluate(() => scrollY);
+  // Com o computador ocupado o navegador pode pular a transição; aí não há o que medir, e tentamos de novo
+  for (let vez = 0; vez < 4; vez++) {
+    await page.click("#cena-meu-bolso .btn-cena");
+    await page.waitForURL(/projetos\/meu-bolso/);
+    await page.waitForTimeout(700);
+    await page.goBack();
+    await page.waitForFunction(() => window.naVolta);
+    await page.waitForTimeout(700);
+    if ((await page.evaluate(() => window.naVolta)) !== "pulada") break;
+  }
+  const r = await page.evaluate(() => ({ ...window.naVolta, cena: document.getElementById("ponto").dataset.cena }));
+  await contexto.close();
+  assert.deepEqual(r.capas, ["capa-meu-bolso"]);
+  assert.ok(Math.abs(r.y - antes) < 4, `voltou para ${r.y}, estava em ${antes}`);
+  assert.equal(r.cena, "cena-meu-bolso");
+});
+
+test("voltar para a página inicial cai no mesmo ponto, sem deslizar (da formação e do contato)", async () => {
+  const { page, contexto } = await abrir("/");
+  await page.addInitScript(() => {
+    window.passou = [];
+    addEventListener("scroll", () => passou.push(Math.round(scrollY)));
+  });
+  for (const alvo of ["#formacao", "#contato"]) {
+    await rolar(page, await page.evaluate((a) => document.querySelector(a).getBoundingClientRect().top + scrollY, alvo));
+    const antes = await page.evaluate(() => Math.round(scrollY));
+    await page.goto(new URL("/projetos/nexo.html", page.url()).href);
+    await page.goBack();
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(() => ({ y: Math.round(scrollY), passos: new Set(passou).size }));
+    assert.ok(Math.abs(r.y - antes) < 4, `${alvo}: voltou para ${r.y}, estava em ${antes}`);
+    assert.ok(r.passos <= 4, `${alvo}: deslizou em ${r.passos} passos`);
+  }
+  await contexto.close();
 });
