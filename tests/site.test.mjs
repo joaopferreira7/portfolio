@@ -888,7 +888,7 @@ test("projetos: grade compacta, cada cartão com capa primeiro e resumo de até 
     }))
   );
   await contexto.close();
-  assert.equal(cartoes.length, 13);
+  assert.equal(cartoes.length, 14);
   for (const c of cartoes) {
     assert.match(c.primeiro, /card-capa/, c.titulo);
     assert.ok(c.resumo > 0 && c.resumo <= 320, `${c.titulo}: ${c.resumo} caracteres`);
@@ -1005,7 +1005,7 @@ test("projetos: filtro por área mostra só a área; Todos volta tudo", async ()
   await page.click('[data-area="todos"]');
   const deVolta = await visiveis();
   await contexto.close();
-  assert.equal(todos.length, 9);
+  assert.equal(todos.length, 10);
   assert.ok(todos.every(Boolean), "todo projeto tem área");
   assert.ok(!todos.includes("jogos"), "jogos só aparecem na aba Jogos");
   assert.equal(jogos.length, 4);
