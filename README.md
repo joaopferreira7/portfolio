@@ -10,10 +10,12 @@ Tema claro, no estilo "manual da Braun" (papel, tinta e um único acento laranja
 
 | Arquivo | O que faz |
 |---|---|
-| `index.html` | Página única em seis cenas: início, experiência, "como eu construo" (o FinTrack por dentro), projetos, formação e contato |
+| `index.html` | Página única em seis cenas: o nome gigante, experiência, projetos (quatro cenas grandes e a grade), habilidades, formação e contato |
 | `style.css` | Todo o CSS (variáveis de cor e fonte no topo) |
 | `dados.js` | Fonte de verdade do conteúdo: projetos, formação, idiomas, trajetória e certificados. O comentário no topo explica cada campo |
-| `script.js` | Renderiza projetos, ferramentas, formação e certificados, o formulário de contato (FormSubmit, com fallback para mailto), as animações de entrada e a engrenagem do FinTrack |
+| `script.js` | Renderiza projetos, ferramentas, formação e certificados, o formulário de contato (FormSubmit, com fallback para mailto) e as animações de entrada |
+| `cenas.js` | O ponto laranja que atravessa a página inicial: a lente no nome, a viagem pela rolagem e o trabalho em cada projeto |
+| `engrenagem.js` | O "por dentro" do FinTrack (sete etapas e mecanismo 3D), só em `projetos/fintrack.html`; o HTML vem de `tools/extras/fintrack.html` |
 | `projetos/<id>.html` | **Gerados** a partir do `dados.js`: uma página por projeto, com metas, Open Graph e JSON-LD próprios. Não edite à mão |
 | `projeto.html` + `projeto.js` | Endereço antigo (`projeto.html?id=<id>`): redireciona para `projetos/<id>.html` |
 | `menu.js`, `galeria.js` | Menu do celular e lightbox das galerias |
@@ -29,7 +31,7 @@ Tema claro, no estilo "manual da Braun" (papel, tinta e um único acento laranja
 
 ## Como atualizar
 
-- **Projetos:** lista `projectsData` no `dados.js`. `featured: true` coloca o projeto primeiro na grade. Projetos com `gallery` ou `video` ganham página própria; os outros abrem direto no GitHub. Para projetos novos do GitHub, `node tools/importar-projetos.mjs` (detalhes no `CLAUDE.md`).
+- **Projetos:** lista `projectsData` no `dados.js`. `featured: true` coloca o projeto primeiro na grade; o campo `cena` dá a ele uma cena grande. Projetos com `gallery` ou `video` ganham página própria; os outros abrem direto no GitHub. Para projetos novos do GitHub, `node tools/importar-projetos.mjs` (detalhes no `CLAUDE.md`).
 - **Imagens e vídeos:** coloque em `img/projetos/<id>/`. Prefira WebP com até 1280 px de largura e MP4 (H.264) com `-movflags +faststart`. Para vídeo com prévia ao passar o mouse, gere um clipe curto (até 1,5 MB, sem áudio) e aponte `video.preview` no `dados.js`.
 - **Formação e certificados:** `education`, `languages`, `otherCourses`, `journey` e `certificates` no `dados.js`. Cada certificado usa duas imagens em `img/certificados/`: `<nome>.webp` e `<nome>-thumb.webp`. Não use link de credencial para documentos que mostram CPF ou outros dados pessoais.
 - **Ferramentas:** lista `stack` no `script.js`; o ícone é `img/ferramentas/<nome>.svg`.

@@ -1,4 +1,39 @@
-# BRIEF — portfólio de João Pedro Ferreira (redesign "Sites Incríveis")
+# BRIEF — portfólio de João Pedro Ferreira (o ponto que atravessa o site)
+
+Redesign de 29/12/2026. O plano anterior ("Sites Incríveis", 01/12/2026) está no fim: a entrevista, a paleta e a requisição do FinTrack continuam valendo; a jornada foi substituída por esta.
+
+## O que o João pediu e escolheu
+
+- Nome gigante ocupando a primeira tela, gráficos interativos, transições de cinema, projetos como experiências visuais, elementos que se transformam com a rolagem, projetos e informações reais.
+- **Fio condutor:** o ponto laranja (o ponto final do nome).
+- **O FinTrack não é o maior destaque:** vai inteiro para a página dele.
+- **Pico:** o ponto trabalha em cada projeto; o destaque fica dividido entre quatro.
+- **Visual:** papel, tinta e laranja, e a tela muda para a cor do projeto.
+- **Destaques:** DocumentFlow, AutoLeitura, Feedback Radar e Meu Bolso.
+- **Imagens:** só as reais, custo zero. Nenhuma imagem gerada.
+
+## Jornada, com o teste "sem ler"
+
+| Cena | O que se vê | Tampando o texto, a pessoa entende |
+|---|---|---|
+| 1. Nome | O nome enche a tela; uma lente varre as letras, mostra código Java e vira o ponto final | "Essa pessoa é feita de código" |
+| 2. Yank | O ponto desce por um trilho ao lado do trabalho com robôs em produção | "Isso está rodando e alguém acompanha" |
+| 3. DocumentFlow | A tela fica azul; o ponto circula R$ 1.500,00 ao lado de R$ 1.000,00 | "O programa achou o valor errado" |
+| 4. AutoLeitura | A foto está cinza; o ponto vira moldura no contador, a cor volta e sai a leitura | "Ele lê o número da foto" |
+| 5. Feedback Radar | O ponto se divide em 43 e forma as barras do gráfico | "Muitas opiniões viram um resumo" |
+| 6. Meu Bolso | O ponto vira moeda e cai no saldo, que se levanta | "É sobre dinheiro que sobra" |
+| 7. Habilidades | O ponto sublinha a ferramenta; ao lado, os projetos em que foi usada | "Cada ferramenta tem uma prova" |
+| 8. Contato | O ponto termina a frase "Vamos conversar." | "Acabou; é aqui que eu falo com ele" |
+
+Entre os projetos, a marca de um (anel, moldura, gráfico) cresce e abre a cena do seguinte. No celular não há viagem: cada cena tem a sua composição e a marca se desenha ao entrar.
+
+## Só dados reais
+
+Valores, números e legendas das cenas vêm do `dados.js` e das próprias capturas (dados inventados ou fictícios têm legenda dizendo isso). O código da lente é de `document-flow`, `reconciliation/rules/PaymentRules.java` (repositório público).
+
+---
+
+# Plano anterior — portfólio de João Pedro Ferreira (redesign "Sites Incríveis")
 
 Entrevista feita em 01/12/2026. Respostas anotadas como o João respondeu.
 
