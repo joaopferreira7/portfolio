@@ -83,6 +83,7 @@ const projectsData = [
     featured: true,
     name: "AutoLeitura",
     kind: "Visão computacional · equipe de 5",
+    selo: "app no ar",
     resumo: "Em equipe de 5: lê medidores de água e energia a partir de uma foto de celular, com YOLOv8 e CRNN, e avisa quando a leitura precisa de conferência humana. App no ar em Streamlit e API em FastAPI. Minha parte: os modelos, o pré-processamento com OpenCV, o app e a API com o banco.",
     problem: "Leitura automática de medidores de água e energia a partir de fotos.",
     did: "Em equipe de 5: pipeline em duas etapas, em que o YOLOv8 localiza o contador na foto e uma CRNN com CTC lê os dígitos, com interface em Streamlit.",
@@ -107,13 +108,17 @@ const projectsData = [
       h: 700,
     },
     initials: "AL",
-    links: [{ label: "App no ar", url: "https://autoleitura.streamlit.app" }],
+    links: [
+      { label: "Site do projeto", url: "https://joaopferreira7.github.io/AutoLeitura/" },
+      { label: "App no ar", url: "https://autoleitura.streamlit.app" },
+    ],
     image: `${P}/autoleitura/hidrometro.webp`,
     imagePosition: "center 35%",
     gallery: [
       `${P}/autoleitura/hidrometro.webp`,
       `${P}/autoleitura/leitura.webp`,
       `${P}/autoleitura/consumo.webp`,
+      `${P}/autoleitura/site.webp`,
     ],
   },
   {
@@ -199,6 +204,7 @@ const projectsData = [
       `${P}/meu-bolso/metas.webp`,
       `${P}/meu-bolso/orcamento.webp`,
       `${P}/meu-bolso/cartoes.webp`,
+      `${P}/meu-bolso/site.webp`,
     ],
   },
   {
