@@ -1688,3 +1688,15 @@ test("voltar para a página inicial cai no mesmo ponto, sem deslizar (da formaç
   }
   await contexto.close();
 });
+
+test("projetos: o Feedback Radar diz que foi em equipe e leva ao site dele; as tampas batem com as 43 avaliações", async () => {
+  const { page, contexto } = await abrir("/");
+  const cena = page.locator("#cena-feedback-radar");
+  const texto = await cena.locator(".cena-texto").textContent();
+  const site = await cena.locator(".btn-cena.vazado").getAttribute("href");
+  const n = await cena.locator(".tampa").evaluateAll((l) => l.map((t) => Number(t.dataset.n)));
+  await contexto.close();
+  assert.match(texto, /equipe de 5/i);
+  assert.equal(site, "https://feedback-radar-amber.vercel.app");
+  assert.equal(n.reduce((a, b) => a + b), 43);
+});
