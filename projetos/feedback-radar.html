@@ -68,7 +68,7 @@
   }
   </script>
   <link rel="preload" href="../fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../style.css?v=2026-12-29c" />
+  <link rel="stylesheet" href="../style.css?v=2026-12-29d" />
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -86,33 +86,40 @@
 
   <main class="page" id="conteudo">
     <a class="back" href="../#projetos">← Voltar para projetos</a>
-    <p class="page-kind">IA generativa · projeto acadêmico</p>
+    <p class="page-kind">IA generativa · equipe de 5</p>
     <h1 class="title">Feedback Radar</h1>
-    <p class="page-lead">Classifica avaliações de clientes com IA generativa e gera um painel e uma lista de prioridades de melhoria para pequenos negócios.</p>
     <div class="tags"><span class="tag">Python</span><span class="tag">Streamlit</span><span class="tag">Gemini</span><span class="tag">pandas</span><span class="tag">pytest</span></div>
-    <div class="feat-links"><a class="btn-outline small" href="https://github.com/joaopferreira7/feedback-radar" target="_blank" rel="noopener">Código no GitHub ↗</a></div>
-    <img class="page-cover" src="../img/projetos/feedback-radar/painel.webp" alt="" style="view-transition-name: capa-feedback-radar" />
+    <div class="feat-links"><a class="btn-outline small" href="https://github.com/joaopferreira7/feedback-radar" target="_blank" rel="noopener">Código no GitHub ↗</a><a class="btn-outline small" href="https://feedback-radar-amber.vercel.app" target="_blank" rel="noopener">Site do projeto ↗</a></div>
+    <img class="page-cover" src="../img/projetos/feedback-radar/painel-gemini.webp" alt="" style="view-transition-name: capa-feedback-radar" />
 
+    <section class="page-section">
+      <h2>Sobre o projeto</h2>
+      <dl class="facts">
+        <div><dt>Problema</dt><dd>Um pequeno negócio recebe opiniões soltas no Google, no iFood e no Instagram e não sabe o que melhorar primeiro.</dd></div>
+        <div><dt>O que fiz</dt><dd>Em equipe de 5, num projeto acadêmico: o Gemini lê cada avaliação e o código calcula o impacto de cada tema. Cuidei da coordenação, da condução do assistente de programação, das chaves de API, da publicação do app e dos testes no app publicado.</dd></div>
+        <div><dt>Resultado</dt><dd>Num arquivo de 43 avaliações fictícias, a lista mostra que &quot;Pedido e entrega&quot; é o 6º tema mais citado, mas o 4º mais urgente.</dd></div>
+      </dl>
+    </section>
     <section class="page-section">
       <h2>Como foi feito</h2>
       <ul class="how">
         <li>A partir de um CSV, o modelo classifica sentimento, temas e intensidade de cada avaliação</li>
         <li>O impacto de cada tema é calculado pelo código, não pelo modelo</li>
         <li>Agente analista que responde perguntas consultando as avaliações em vários passos</li>
-        <li>Comparação entre três modelos (Gemini, GPT-OSS via Groq e MiniMax via NVIDIA)</li>
+        <li>Comparação entre três modelos (Gemini, GPT-OSS via Groq e Nemotron via NVIDIA)</li>
         <li>Anonimização de dados pessoais antes do envio ao modelo</li>
         <li>Relatório de prioridades exportável e testes com pytest</li>
-        <li>Capturas no modo simulado (regras, sem IA), com avaliações fictícias</li>
+        <li>Painel e prioridades das capturas: 43 avaliações fictícias classificadas pelo Gemini 3.8 Flash</li>
       </ul>
     </section>
     <section class="page-section">
       <h2>Capturas de tela</h2>
       <div class="gallery">
-        <button type="button" data-src="../img/projetos/feedback-radar/painel.webp" aria-label="Ampliar captura 1 de 5"><img src="../img/projetos/feedback-radar/painel-thumb.webp" alt="Captura 1 do Feedback Radar" loading="lazy" /></button>
-        <button type="button" data-src="../img/projetos/feedback-radar/painel-2.webp" aria-label="Ampliar captura 2 de 5"><img src="../img/projetos/feedback-radar/painel-2-thumb.webp" alt="Captura 2 do Feedback Radar" loading="lazy" /></button>
-        <button type="button" data-src="../img/projetos/feedback-radar/prioridades.webp" aria-label="Ampliar captura 3 de 5"><img src="../img/projetos/feedback-radar/prioridades-thumb.webp" alt="Captura 3 do Feedback Radar" loading="lazy" /></button>
-        <button type="button" data-src="../img/projetos/feedback-radar/analista.webp" aria-label="Ampliar captura 4 de 5"><img src="../img/projetos/feedback-radar/analista-thumb.webp" alt="Captura 4 do Feedback Radar" loading="lazy" /></button>
-        <button type="button" data-src="../img/projetos/feedback-radar/dados.webp" aria-label="Ampliar captura 5 de 5"><img src="../img/projetos/feedback-radar/dados-thumb.webp" alt="Captura 5 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/painel-gemini.webp" aria-label="Ampliar captura 1 de 5"><img src="../img/projetos/feedback-radar/painel-gemini-thumb.webp" alt="Captura 1 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/prioridades-gemini.webp" aria-label="Ampliar captura 2 de 5"><img src="../img/projetos/feedback-radar/prioridades-gemini-thumb.webp" alt="Captura 2 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/analista.webp" aria-label="Ampliar captura 3 de 5"><img src="../img/projetos/feedback-radar/analista-thumb.webp" alt="Captura 3 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/dados.webp" aria-label="Ampliar captura 4 de 5"><img src="../img/projetos/feedback-radar/dados-thumb.webp" alt="Captura 4 do Feedback Radar" loading="lazy" /></button>
+        <button type="button" data-src="../img/projetos/feedback-radar/site.webp" aria-label="Ampliar captura 5 de 5"><img src="../img/projetos/feedback-radar/site-thumb.webp" alt="Captura 5 do Feedback Radar" loading="lazy" /></button>
       </div>
     </section>
     <a class="next-project" href="meu-bolso.html">
@@ -132,7 +139,7 @@
     </div>
   </dialog>
 
-  <script src="../menu.js?v=2026-12-29c"></script>
-  <script src="../galeria.js?v=2026-12-29c"></script>
+  <script src="../menu.js?v=2026-12-29d"></script>
+  <script src="../galeria.js?v=2026-12-29d"></script>
 </body>
 </html>
