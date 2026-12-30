@@ -387,10 +387,10 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
 .cena-autoleitura .marca { stroke: #fff; stroke-width: 7; }
 .tira { width: min(100%, 360px); height: auto; margin-bottom: 22px; border-radius: 6px; }
 /* Feedback Radar: tampas da cor do fundo da captura sobre as barras. Em repouso, abertas (o gráfico aparece). */
-.tampa { position: absolute; bottom: 8.2%; width: 10.6%; background: #fcfaf7; transform-origin: top; transform: scaleY(0); }
-.tampa:nth-of-type(1) { left: 11.75%; height: 31.6%; }
-.tampa:nth-of-type(2) { left: 24.6%; height: 35.8%; }
-.tampa:nth-of-type(3) { left: 37.45%; height: 23.4%; }
+.tampa { position: absolute; bottom: 10.7%; width: 11%; background: #fcfaf8; transform-origin: top; transform: scaleY(0); }
+.tampa:nth-of-type(1) { left: 9.9%; height: 26.4%; }
+.tampa:nth-of-type(2) { left: 23.5%; height: 14.2%; }
+.tampa:nth-of-type(3) { left: 37%; height: 35.1%; }
 /* Meu Bolso: o cartão "Livre para gastar" da própria captura se levanta com a moeda no canto */
 .saldo { position: absolute; left: 41.17%; top: 62.9%; width: 18.05%; height: 20%; overflow: hidden; border-radius: 1cqw; transform: scale(1.35); box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .55); }
 .saldo img { position: absolute; max-width: none; width: 554%; left: -228.1%; top: -314.5%; }
@@ -412,7 +412,7 @@ a.inline { color: var(--accent); font-weight: 500; text-underline-offset: 3px; }
   .cena-feedback-radar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
   .cena-feedback-radar .cena-nome { grid-column: 1; }
   .cena-feedback-radar .cena-nome > span { display: block; }
-  .cena-feedback-radar .cena-quadro { grid-column: 2; grid-row: 1 / 3; align-self: center; justify-self: end; width: min(100%, calc((100svh - var(--nav-h) - 100px) * 1.25)); }
+  .cena-feedback-radar .cena-quadro { grid-column: 2; grid-row: 1 / 3; align-self: center; justify-self: end; width: min(100%, calc((100svh - var(--nav-h) - 100px) * 1.497)); }
 
   .cena-meu-bolso { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
   .cena-meu-bolso .cena-quadro { grid-column: 1; grid-row: 1; justify-self: start; width: min(100%, calc(var(--livre) * 1.778)); }

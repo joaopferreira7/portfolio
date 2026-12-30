@@ -299,23 +299,23 @@ private static Optional<Coverage> shortfall(ReconciliationContext context, RuleS
     },
     "feedback-radar"(cena, de, k) {
       const { e, p } = naCaptura(cena);
-      // as 43 avaliações do gráfico: 15 positivas, 17 neutras, 11 negativas (medidas em pixels da captura)
-      const barras = [[153, 15, [79, 123, 90]], [268.5, 17, [185, 178, 164]], [384, 11, [176, 73, 60]]];
-      const [x, y] = p(268, 560);
+      // as 43 avaliações do gráfico: 15 positivas, 8 neutras, 20 negativas (medidas em pixels da captura)
+      const barras = [[196.5, 15, [79, 123, 90]], [371, 8, [185, 178, 164]], [544, 20, [176, 73, 60]]];
+      const [x, y] = p(371, 640);
       let i = 0;
       if (k < 1) {
         const total = 43;
-        for (let linha = 0; linha < 17; linha++)
+        for (let linha = 0; linha < 20; linha++)
           for (const [bx, n, c] of barras) {
             if (linha >= n) continue;
             const t = suave(faixa(k, (i / total) * 0.6, (i / total) * 0.6 + 0.4));
             i++;
             if (!t) continue;
-            const [tx, ty] = p(bx, 661 - (linha + 0.5) * 15.07);
+            const [tx, ty] = p(bx, 763 - (linha + 0.5) * 14.85);
             const px = mistura(de.x, tx, t);
             const py = mistura(de.y, ty, t) - Math.sin(t * Math.PI) * 90;
-            const lw = mistura(de.r * 0.9, 92 * e, faixa(t, 0.6, 1));
-            const lh = mistura(de.r * 0.9, 15.4 * e, faixa(t, 0.6, 1));
+            const lw = mistura(de.r * 0.9, 137 * e, faixa(t, 0.6, 1));
+            const lh = mistura(de.r * 0.9, 15.2 * e, faixa(t, 0.6, 1));
             pincel.fillStyle = cor(misturaCor(PAPEL, c, faixa(t, 0.3, 0.8)));
             pincel.beginPath();
             pincel.roundRect(px - lw / 2, py - lh / 2, lw, lh, (Math.min(lw, lh) / 2) * (1 - faixa(t, 0.85, 1)));

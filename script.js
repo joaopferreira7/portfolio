@@ -105,7 +105,7 @@ const cenasExtras = {
   },
   "feedback-radar": {
     // tampas sobre as três barras do gráfico: as 43 avaliações caem e formam cada barra
-    quadro: '<span class="tampa" data-n="15"></span><span class="tampa" data-n="17"></span><span class="tampa" data-n="11"></span>',
+    quadro: '<span class="tampa" data-n="15"></span><span class="tampa" data-n="8"></span><span class="tampa" data-n="20"></span>',
   },
   "meu-bolso": {
     quadro: `<span class="saldo" aria-hidden="true"><img src="${P}/meu-bolso/inicio.webp" alt="" loading="lazy" /></span><span class="moeda" aria-hidden="true">R$</span>`,
@@ -117,7 +117,7 @@ document.getElementById("palco").innerHTML =
     .map((p, i) => {
       const { cor, frase, texto, legenda, w, h } = p.cena;
       const extra = cenasExtras[p.id] || {};
-      const links = (p.links || []).map((l) => `<a class="btn-cena vazado" href="${l.url}" target="_blank" rel="noopener">${l.label} <span aria-hidden="true">↗</span></a>`);
+      const links = (p.links || []).slice(0, 1).map((l) => `<a class="btn-cena vazado" href="${l.url}" target="_blank" rel="noopener">${l.label} <span aria-hidden="true">↗</span></a>`);
       return `
     <article class="cena cena-${p.id}" id="cena-${p.id}" data-i="${i}" style="--cor:${cor};--w:${w};--h:${h}">
       <h3 class="cena-nome">${p.name.split(" ").map((x) => `<span>${x}</span>`).join(" ").replace(/<\/span>$/, `${PONTO_FINAL}</span>`)}</h3>
